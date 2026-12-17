@@ -68,9 +68,11 @@ const comicCharacters = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/comic-characters' }),
   schema: z.object({
     name: z.string(),
+    description: z.string(),
     alt: z.string(),
     order: z.number(),
     source: z.string(),
+    bio: z.string(),
   }),
 });
 

@@ -46,9 +46,10 @@ order come only from the arc file.
 
 ## New character
 
-1. Put the model sheet PNG in `sources/low-effort-comics/characters/`.
-2. Add `src/content/comic-characters/<id>.md` with `name`, `alt`, `order` and
-   `source`.
+1. Put the portrait PNG in `sources/low-effort-comics/characters/`.
+2. Add `src/content/comic-characters/<id>.md` with `name`, `description`
+   (short line for the directory), `alt`, `order`, `source` and `bio` (full
+   biography for the character page).
 3. Reference the same `<id>` in the `characters` array of each strip it appears
    in, then run `pnpm comics:import` and `pnpm build`.
 

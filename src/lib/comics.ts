@@ -49,8 +49,8 @@ export const characterImage = (id: string): ImageMetadata => {
 // Anchos de las tiras (original 2172x724) para el srcset responsive.
 export const COMIC_WIDTHS = [640, 1280, 2172];
 
-// Anchos de las fichas de personaje (original 1536x1024).
-export const CHARACTER_WIDTHS = [480, 960, 1536];
+// Anchos de los retratos de personaje (original 1448x1086).
+export const CHARACTER_WIDTHS = [480, 960, 1448];
 
 export type Comic = CollectionEntry<'comics'>;
 export type ComicCharacter = CollectionEntry<'comicCharacters'>;
@@ -92,7 +92,7 @@ export const characterMetaDescription = (
     appearanceCount === 0
       ? 'No comic appearances catalogued yet.'
       : `Appears in ${appearanceCount} ${appearanceCount === 1 ? 'comic' : 'comics'}.`;
-  return `${character.data.name} — character reference sheet from ${COMICS.series} by ${COMICS.publisher}. ${appearances}`;
+  return `${character.data.name} — character portrait and biography from ${COMICS.series} by ${COMICS.publisher}. ${appearances}`;
 };
 
 // El orden narrativo lo marca `order`; la fecha solo desempata publicaciones.

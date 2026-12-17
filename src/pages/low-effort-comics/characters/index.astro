@@ -21,7 +21,7 @@ const heroCharacter = characters[0];
 const heroImage = characterImage(heroCharacter.id);
 
 const title = `Characters — ${COMICS.series} | ${COMICS.publisher}`;
-const description = `Character model sheets and reference artwork for the cast of ${COMICS.series}, with links to the comics each character appears in.`;
+const description = `Character portraits and biographies for the cast of ${COMICS.series}, with links to the comics each character appears in.`;
 ---
 
 <ComicsLayout
@@ -41,7 +41,7 @@ const description = `Character model sheets and reference artwork for the cast o
       </p>
       <h1 class="lec-page__title">Characters</h1>
       <p class="lec-page__lede">
-        Model sheets and reference artwork for the cast. Follow any character to the strips they
+        Portraits and short biographies for the cast. Follow any character to the strips they
         appear in.
       </p>
     </header>
@@ -75,10 +75,11 @@ const description = `Character model sheets and reference artwork for the cast o
               </a>
 
               <div class="lec-character-card__body">
-                <p class="lec-kicker">Reference sheet</p>
+                <p class="lec-kicker">Portrait</p>
                 <h2 class="lec-character-card__name">
                   <a href={characterPath(character)}>{character.data.name}</a>
                 </h2>
+                <p class="lec-character-card__description">{character.data.description}</p>
                 <p class="lec-character-card__appearances">
                   {count === 0
                     ? 'No comic appearances catalogued yet.'

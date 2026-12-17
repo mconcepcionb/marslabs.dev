@@ -60,8 +60,11 @@ const description = characterMetaDescription(character, count);
     </p>
 
     <header class="lec-character-page__head">
-      <h1 class="lec-page__title">{character.data.name}</h1>
-      <p class="lec-meta">Reference sheet · {count} {count === 1 ? 'appearance' : 'appearances'}</p>
+      <div>
+        <h1 class="lec-page__title">{character.data.name}</h1>
+        <p class="lec-page__lede">{character.data.description}</p>
+      </div>
+      <p class="lec-meta">Portrait · {count} {count === 1 ? 'appearance' : 'appearances'}</p>
     </header>
 
     <figure class="lec-character-page__figure">
@@ -79,10 +82,22 @@ const description = characterMetaDescription(character, count);
         />
       </div>
       <figcaption class="lec-comic__caption">
-        <span class="lec-comic__caption-label">{character.data.name} — character reference</span>
+        <span class="lec-comic__caption-label">{character.data.name} — character portrait</span>
         <a href="/low-effort-comics/characters/" class="lec-text-link">All characters →</a>
       </figcaption>
     </figure>
+
+    <section class="lec-character-page__bio" aria-labelledby="bio-title">
+      <h2 id="bio-title" class="lec-section-title">Biography</h2>
+      <div class="lec-character-bio">
+        {character.data.bio
+          .split(/\n\s*\n/)
+          .map((paragraph) => paragraph.replace(/\s*\n\s*/g, ' ').trim())
+          .map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+      </div>
+    </section>
 
     <section class="lec-character-page__appearances" aria-labelledby="appearances-title">
       <div class="lec-section-head">
