@@ -1,6 +1,6 @@
 ---
 min: 0
-max: 66
+max: 68
 unit: ""
 text: "páginas generadas por build"
 ---
