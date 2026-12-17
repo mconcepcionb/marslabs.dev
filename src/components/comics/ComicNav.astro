@@ -14,9 +14,10 @@ interface Props {
   next?: Comic;
   latest: Comic;
   position?: 'top' | 'bottom';
+  hideDisabled?: boolean;
 }
 
-const { comic, first, prev, next, latest, position = 'top' } = Astro.props;
+const { comic, first, prev, next, latest, position = 'top', hideDisabled = false } = Astro.props;
 
 const items = [
   {
@@ -52,14 +53,17 @@ const items = [
     href: comic.id === latest.id ? undefined : comicPath(latest),
   },
 ];
+
+const visibleItems = hideDisabled ? items.filter((item) => item.href) : items;
 ---
 
 <nav
-  class="lec-pager"
+  class:list={['lec-pager', hideDisabled && 'lec-pager--hide-disabled']}
+  style={`--lec-pager-cols:${visibleItems.length}`}
   aria-label={position === 'bottom' ? 'Comic navigation, end of comic' : 'Comic navigation'}
 >
   {
-    items.map((item) =>
+    visibleItems.map((item) =>
       item.href ? (
         <a href={item.href} class="lec-pager__item" aria-label={item.ariaLabel}>
           {item.label}

@@ -3,6 +3,7 @@ import {
   absoluteUrl,
   COMICS,
   comicImage,
+  comicMetaDescription,
   comicNumber,
   comicPath,
   getComicsNewest,
@@ -32,8 +33,9 @@ export const GET: APIRoute = async () => {
       const imageUrl = absoluteUrl(image.src);
       const title = `${comic.data.title} — ${COMICS.series} ${comicNumber(comic)}`;
       const alt = escapeXml(comic.data.alt);
+      const editorialDescription = escapeXml(comicMetaDescription(comic));
       const description = cdata(
-        `<p>${alt}</p><p><img src="${escapeXml(imageUrl)}" alt="${alt}" width="${image.width}" height="${image.height}" /></p>`,
+        `<p>${editorialDescription}</p><p><img src="${escapeXml(imageUrl)}" alt="${alt}" width="${image.width}" height="${image.height}" /></p>`,
       );
 
       return [

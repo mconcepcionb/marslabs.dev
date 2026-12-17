@@ -8,7 +8,7 @@ export const COMICS = {
   tagline: 'A webcomic about demons, dungeons and questionable engineering practices.',
   premise:
     "A medieval world discovers that summoning demons is easier than learning a profession. Things go about as well as you'd expect.",
-  aiNote: 'An AI-assisted webcomic published by Mars Labs.',
+  aiNote: 'AI-generated comics about the questionable use of AI.',
   basePath: '/low-effort-comics',
   siteUrl: 'https://marslabs.dev',
   feedPath: '/low-effort-comics/rss.xml',
@@ -76,8 +76,24 @@ export const formatComicDate = (date: Date): string => comicDateFormatter.format
 
 export const comicDateAttr = (comic: Comic): string => comic.data.date.toISOString().slice(0, 10);
 
-export const comicMetaDescription = (comic: Comic): string =>
-  `${comic.data.title} — The Vibe-Summoner, comic ${comicNumber(comic)}. ${comic.data.alt}`;
+// `alt` is the accessibility description of the artwork; `description` is the
+// optional spoiler-free editorial copy used for search and social previews.
+export const comicMetaDescription = (comic: Comic): string => {
+  const editorial = comic.data.description?.trim();
+  if (editorial) return editorial;
+  return `${comic.data.title} — ${COMICS.series}, ${comicNumber(comic)}. ${COMICS.premise}`;
+};
+
+export const characterMetaDescription = (
+  character: ComicCharacter,
+  appearanceCount: number,
+): string => {
+  const appearances =
+    appearanceCount === 0
+      ? 'No comic appearances catalogued yet.'
+      : `Appears in ${appearanceCount} ${appearanceCount === 1 ? 'comic' : 'comics'}.`;
+  return `${character.data.name} — character reference sheet from ${COMICS.series} by ${COMICS.publisher}. ${appearances}`;
+};
 
 // El orden narrativo lo marca `order`; la fecha solo desempata publicaciones.
 const sortComicsOldest = (comics: Comic[]): Comic[] =>

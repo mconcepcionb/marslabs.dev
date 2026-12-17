@@ -11,7 +11,8 @@ publishing touches only the new content entry and its source artwork.
    ```yaml
    ---
    title: "Strip title"
-   alt: "Descriptive three-panel summary for screen readers and social previews."
+   alt: "Descriptive three-panel summary for screen readers and the comic image."
+   # description: "Optional spoiler-free summary for search and social previews."
    order: 46
    date: 2026-12-17
    characters: ["vibe-summoner", "imp"] # ids from src/content/comic-characters/
@@ -25,9 +26,12 @@ publishing touches only the new content entry and its source artwork.
    `pnpm build`.
 
 `order` is the reading order / comic number, `date` is the ISO publication
-date, and the markdown file name is the permanent URL slug. The landing page,
-comic navigation, archive, RSS feed, sitemap, canonical/Open Graph/Twitter
-metadata and character appearances are generated from this entry.
+date, and the markdown file name is the permanent URL slug. `alt` stays
+descriptive for accessibility; `description` is optional, and when omitted the
+search/social description falls back to the title and the series premise. The
+landing page, comic navigation, sharing links, archive, RSS feed, sitemap,
+canonical/Open Graph/Twitter metadata and character appearances are generated
+from this entry.
 
 ## New character
 

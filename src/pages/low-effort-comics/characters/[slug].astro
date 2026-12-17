@@ -6,6 +6,7 @@ import {
   CHARACTER_WIDTHS,
   COMICS,
   characterImage,
+  characterMetaDescription,
   comicDateAttr,
   comicNumber,
   comicPath,
@@ -39,7 +40,7 @@ const imageUrl = absoluteUrl(image.src);
 const count = appearances.length;
 
 const title = `${character.data.name} — ${COMICS.series} | ${COMICS.publisher}`;
-const description = `${character.data.alt} Appears in ${count} ${count === 1 ? 'comic' : 'comics'} of ${COMICS.series}.`;
+const description = characterMetaDescription(character, count);
 ---
 
 <ComicsLayout

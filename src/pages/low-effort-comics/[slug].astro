@@ -55,6 +55,8 @@ const cast = characters.filter((character) => comic.data.characters.includes(cha
 const title = `${comic.data.title} — ${COMICS.series} ${comicNumber(comic)} | ${COMICS.publisher}`;
 const ogTitle = `${comic.data.title} — ${COMICS.series} ${comicNumber(comic)}`;
 const description = comicMetaDescription(comic);
+const linkedinShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(canonical)}`;
+const blueskyShareUrl = `https://bsky.app/intent/compose?text=${encodeURIComponent(`${ogTitle} ${canonical}`)}`;
 ---
 
 <ComicsLayout
@@ -87,6 +89,32 @@ const description = comicMetaDescription(comic);
         <div class="lec-comic__title-row">
           <h1 class="lec-comic__title">{comic.data.title}</h1>
           <div class="lec-share" role="group" aria-label="Share this comic">
+            <a
+              href={linkedinShareUrl}
+              class="lec-share__btn lec-share__btn--primary"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Share on LinkedIn (opens in a new tab)"
+            >
+              Share on LinkedIn
+            </a>
+            <a
+              href={blueskyShareUrl}
+              class="lec-share__btn"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Share on Bluesky (opens in a new tab)"
+            >
+              Bluesky
+            </a>
+            <button
+              id="share-copy"
+              type="button"
+              class="lec-share__btn"
+              data-copy-url={canonical}
+            >
+              Copy permalink
+            </button>
             <button
               id="share-native"
               type="button"
@@ -96,14 +124,6 @@ const description = comicMetaDescription(comic);
               data-share-url={canonical}
             >
               Share
-            </button>
-            <button
-              id="share-copy"
-              type="button"
-              class="lec-share__btn"
-              data-copy-url={canonical}
-            >
-              Copy link
             </button>
             <span id="share-status" class="lec-share__status" role="status" aria-live="polite"></span>
           </div>
@@ -317,7 +337,7 @@ const description = comicMetaDescription(comic);
   if (copyButton) {
     copyButton.addEventListener('click', async () => {
       const ok = await copyText(copyButton.dataset.copyUrl ?? window.location.href);
-      announce(ok ? 'Link copied' : 'Copy failed — copy the address bar URL.');
+      announce(ok ? 'Permalink copied' : 'Copy failed — copy the address bar URL.');
     });
   }
 
@@ -332,7 +352,7 @@ const description = comicMetaDescription(comic);
         });
       } catch (error) {
         if ((error as DOMException)?.name !== 'AbortError') {
-          announce('Share unavailable — use Copy link.');
+          announce('Share unavailable — use Copy permalink.');
         }
       }
     });

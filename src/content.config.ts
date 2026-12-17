@@ -53,6 +53,7 @@ const comics = defineCollection({
   schema: z.object({
     title: z.string(),
     alt: z.string(),
+    description: z.string().optional(),
     order: z.number(),
     date: z.coerce.date(),
     characters: z.array(z.string()).default([]),

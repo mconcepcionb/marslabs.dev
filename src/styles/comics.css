@@ -44,8 +44,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.25rem 1rem;
-  min-height: 3.75rem;
-  padding-block: 0.35rem;
+  min-height: 3.25rem;
+  padding-block: 0.2rem;
 }
 
 .lec-wordmark {
@@ -236,47 +236,55 @@
 
 .lec-masthead {
   display: grid;
-  gap: 1.15rem;
-  padding-top: clamp(1.4rem, 3vw, 2.3rem);
-  padding-bottom: 1.25rem;
+  gap: 0.45rem;
+  padding-top: clamp(0.8rem, 1.6vw, 1.05rem);
+  padding-bottom: 0.55rem;
   border-bottom: 1px solid var(--lec-rule);
 }
 
 .lec-masthead__title {
-  margin-top: 0.35rem;
+  margin-top: 0.15rem;
   font-family: var(--lec-serif);
-  font-size: clamp(2.15rem, 5vw, 3.3rem);
+  font-size: clamp(1.95rem, 4.2vw, 2.5rem);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.025em;
 }
 
 .lec-masthead__tagline {
-  margin-top: 0.6rem;
+  margin-top: 0.35rem;
   max-width: 46rem;
   font-family: var(--lec-serif);
-  font-size: clamp(1.08rem, 2.2vw, 1.32rem);
+  font-size: clamp(1.02rem, 2vw, 1.18rem);
   font-style: italic;
-  line-height: 1.35;
+  line-height: 1.3;
   text-wrap: balance;
 }
 
 .lec-masthead__premise {
-  margin-top: 0.5rem;
+  margin-top: 0.2rem;
   max-width: 46rem;
   color: var(--muted-foreground);
-  font-size: 0.94rem;
-  line-height: 1.55;
+  font-size: 0.93rem;
+  line-height: 1.5;
   text-wrap: pretty;
 }
 
 .lec-colophon {
-  margin-top: 0.6rem;
+  margin-top: 0.25rem;
   font-family: var(--font-mono);
   font-size: 0.66rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  text-wrap: balance;
   color: var(--lec-gold);
+}
+
+@media (max-width: 640px) {
+  .lec-colophon {
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+  }
 }
 
 .lec-actions {
@@ -332,8 +340,9 @@
 /* ---------- Comic frames and latest strip ---------- */
 
 .lec-latest {
-  padding-top: 1.35rem;
-  padding-bottom: 2rem;
+  --lec-latest-width: min(1080px, 108dvh);
+  padding-top: 0.7rem;
+  padding-bottom: 1.75rem;
 }
 
 .lec-latest__head {
@@ -341,23 +350,43 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 0.35rem 1.5rem;
-  margin-bottom: 0.25rem;
+  gap: 0.25rem 1.5rem;
+  max-width: var(--lec-latest-width);
+  margin: 0 auto 0.1rem;
 }
 
 .lec-latest__title {
-  margin-top: 0.25rem;
+  margin-top: 0.15rem;
   font-family: var(--lec-serif);
-  font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+  font-size: clamp(1.4rem, 2.6vw, 1.95rem);
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
+.lec-latest__title a {
+  display: inline-block;
+  margin-block: -0.35rem;
+  padding-block: 0.35rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.lec-latest__title a:hover {
+  color: var(--primary);
+}
+
 .lec-latest__figure {
-  margin: 0.75rem auto 0;
-  max-width: 1180px;
+  max-width: var(--lec-latest-width);
+  margin: 0.4rem auto 0;
+}
+
+@media (max-width: 640px) {
+  .lec-latest__title a {
+    margin-block: -0.62rem;
+    padding-block: 0.62rem;
+  }
 }
 
 .lec-comic-frame {
@@ -402,9 +431,14 @@
 
 .lec-pager {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--lec-pager-cols, 5), minmax(0, 1fr));
   gap: 0.3rem;
-  margin-block: 0.6rem;
+  margin-block: 0.35rem;
+}
+
+.lec-pager--hide-disabled {
+  max-width: var(--lec-latest-width, none);
+  margin-inline: auto;
 }
 
 .lec-pager__item {
@@ -566,16 +600,33 @@
   font-family: var(--font-mono);
   font-size: 0.64rem;
   letter-spacing: 0.06em;
+  line-height: 1.1;
+  text-decoration: none;
   text-transform: uppercase;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     border-color 150ms ease,
-    color 150ms ease;
+    color 150ms ease,
+    background-color 150ms ease;
 }
 
 .lec-share__btn:hover {
   border-color: var(--primary);
   color: var(--primary);
+}
+
+.lec-share__btn--primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
+
+.lec-share__btn--primary:hover {
+  border-color: var(--primary-strong);
+  background: var(--primary-strong);
+  color: var(--primary-foreground);
 }
 
 .lec-share__btn.hidden {
@@ -594,7 +645,7 @@
 }
 
 .lec-comic__head + .lec-pager {
-  margin-top: 0.65rem;
+  margin-top: 0.4rem;
 }
 
 .lec-keyboard-hint {
