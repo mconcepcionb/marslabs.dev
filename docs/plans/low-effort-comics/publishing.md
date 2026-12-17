@@ -13,9 +13,11 @@ publishing touches only the new content entry and its source artwork.
    title: "Strip title"
    alt: "Descriptive three-panel summary for screen readers and the comic image."
    # description: "Optional spoiler-free summary for search and social previews."
-   order: 46
-   date: 2026-12-17
+   order: 56
+   readingOrder: 56 # canonical reading position; decimals allow inserting between strips
+   date: 2026-12-18
    characters: ["vibe-summoner", "imp"] # ids from src/content/comic-characters/
+   topics: ["engineering", "model-behavior"] # slugs from src/content/topics/
    source: "Original file name.png"
    # transcript: | # optional; leave out when no dialogue transcript exists
    #   Panel 1: ...
@@ -25,13 +27,22 @@ publishing touches only the new content entry and its source artwork.
 3. Run `pnpm comics:import` to create `src/assets/comics/<slug>.webp`, then
    `pnpm build`.
 
-`order` is the reading order / comic number, `date` is the ISO publication
-date, and the markdown file name is the permanent URL slug. `alt` stays
-descriptive for accessibility; `description` is optional, and when omitted the
-search/social description falls back to the title and the series premise. The
-landing page, comic navigation, sharing links, archive, RSS feed, sitemap,
-canonical/Open Graph/Twitter metadata and character appearances are generated
-from this entry.
+`order` is the publication sequence / printed comic number, `readingOrder` is
+the independent canonical reading position used by First/Previous/Next/Last,
+`date` is the ISO publication date (and RSS order), and the markdown file name
+is the permanent URL slug. `alt` stays descriptive for accessibility;
+`description` is optional, and when omitted the search/social description falls
+back to the title and the series premise. The landing page, comic navigation,
+sharing links, archive (reading order by default, publication order still
+available), RSS feed, sitemap, canonical/Open Graph/Twitter metadata, topics,
+character appearances and related strips are generated from this entry.
+
+Topics are a controlled taxonomy in `src/content/topics/*.md`; each strip must
+reference at least one existing topic slug. Narrative arcs live in
+`src/content/arcs/*.md` and reference stable comic ids (not `order` or
+`readingOrder`), so strips can be added, reopened or reordered without renaming
+assets. A strip can belong to zero or more arcs; arc membership and internal
+order come only from the arc file.
 
 ## New character
 

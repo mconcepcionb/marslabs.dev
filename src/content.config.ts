@@ -55,8 +55,10 @@ const comics = defineCollection({
     alt: z.string(),
     description: z.string().optional(),
     order: z.number(),
+    readingOrder: z.number(),
     date: z.coerce.date(),
     characters: z.array(z.string()).default([]),
+    topics: z.array(z.string()).min(1),
     source: z.string(),
     transcript: z.string().optional(),
   }),
@@ -72,4 +74,32 @@ const comicCharacters = defineCollection({
   }),
 });
 
-export const collections = { blog, metrics, services, projects, comics, comicCharacters };
+const topics = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/topics' }),
+  schema: z.object({
+    name: z.string(),
+    description: z.string(),
+    order: z.number().default(0),
+  }),
+});
+
+const arcs = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/arcs' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    order: z.number().default(0),
+    strips: z.array(z.string()).min(1),
+  }),
+});
+
+export const collections = {
+  blog,
+  metrics,
+  services,
+  projects,
+  comics,
+  comicCharacters,
+  topics,
+  arcs,
+};

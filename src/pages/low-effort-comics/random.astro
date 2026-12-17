@@ -1,7 +1,7 @@
 ---
-import { comicPath, getComics } from '../../lib/comics';
+import { comicPath, getComicsByReadingOrder } from '../../lib/comics';
 
-const paths = (await getComics()).map((comic) => comicPath(comic));
+const paths = (await getComicsByReadingOrder()).map((comic) => comicPath(comic));
 ---
 
 <!doctype html>

@@ -12,11 +12,11 @@ import {
   comicPath,
   formatComicDate,
   getCharacters,
-  getComics,
+  getComicsByReadingOrder,
 } from '../../../lib/comics';
 
 const characters = await getCharacters();
-const comics = await getComics();
+const comics = await getComicsByReadingOrder();
 const heroCharacter = characters[0];
 const heroImage = characterImage(heroCharacter.id);
 

@@ -1,37 +1,31 @@
 ---
-import {
-  type Comic,
-  comicNumber,
-  comicPath,
-  formatComicDate,
-  randomComicPath,
-} from '../../lib/comics';
+import { type Comic, comicNumber, comicPath, randomComicPath } from '../../lib/comics';
 
 interface Props {
   comic: Comic;
   first: Comic;
   prev?: Comic;
   next?: Comic;
-  latest: Comic;
+  last: Comic;
   position?: 'top' | 'bottom';
   hideDisabled?: boolean;
 }
 
-const { comic, first, prev, next, latest, position = 'top', hideDisabled = false } = Astro.props;
+const { comic, first, prev, next, last, position = 'top', hideDisabled = false } = Astro.props;
 
 const items = [
   {
     key: 'first',
     label: 'First',
-    ariaLabel: `First comic: ${comicNumber(first)} — ${first.data.title}`,
+    ariaLabel: `First comic in reading order: ${comicNumber(first)} — ${first.data.title}`,
     href: comic.id === first.id ? undefined : comicPath(first),
   },
   {
     key: 'prev',
     label: 'Previous',
     ariaLabel: prev
-      ? `Previous comic: ${comicNumber(prev)} — ${prev.data.title}`
-      : 'Previous comic (none)',
+      ? `Previous comic in reading order: ${comicNumber(prev)} — ${prev.data.title}`
+      : 'Previous comic in reading order (none)',
     href: prev ? comicPath(prev) : undefined,
   },
   {
@@ -43,14 +37,16 @@ const items = [
   {
     key: 'next',
     label: 'Next',
-    ariaLabel: next ? `Next comic: ${comicNumber(next)} — ${next.data.title}` : 'Next comic (none)',
+    ariaLabel: next
+      ? `Next comic in reading order: ${comicNumber(next)} — ${next.data.title}`
+      : 'Next comic in reading order (none)',
     href: next ? comicPath(next) : undefined,
   },
   {
-    key: 'latest',
-    label: 'Latest',
-    ariaLabel: `Latest comic: ${comicNumber(latest)} — ${latest.data.title} (${formatComicDate(latest.data.date)})`,
-    href: comic.id === latest.id ? undefined : comicPath(latest),
+    key: 'last',
+    label: 'Last',
+    ariaLabel: `Last comic in reading order: ${comicNumber(last)} — ${last.data.title}`,
+    href: comic.id === last.id ? undefined : comicPath(last),
   },
 ];
 

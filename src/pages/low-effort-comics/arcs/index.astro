@@ -1,0 +1,78 @@
+---
+import { Image } from 'astro:assets';
+import ComicsLayout from '../../../layouts/ComicsLayout.astro';
+import { absoluteUrl, COMIC_WIDTHS, COMICS, comicImage, comicNumber } from '../../../lib/comics';
+import { arcPath, getArcs } from '../../../lib/editorial';
+
+const arcs = await getArcs();
+const firstArc = arcs[0];
+const hero = firstArc.strips[0];
+const heroImage = comicImage(hero.id);
+
+const title = `Arcs — ${COMICS.series} | ${COMICS.publisher}`;
+const description = `Curated narrative arcs from ${COMICS.series}. Each arc groups related strips in its own order and can be read on its own, alongside the series reading order.`;
+---
+
+<ComicsLayout
+  title={title}
+  description={description}
+  active="arcs"
+  ogTitle={`Arcs — ${COMICS.series}`}
+  ogImage={absoluteUrl(heroImage.src)}
+  ogImageAlt={hero.data.alt}
+  ogImageWidth={heroImage.width}
+  ogImageHeight={heroImage.height}
+>
+  <section class="lec-container lec-page">
+    <header class="lec-page__head">
+      <p class="lec-kicker">
+        {COMICS.series} <span class="lec-kicker__sep" aria-hidden="true">✦</span> Narrative
+      </p>
+      <h1 class="lec-page__title">Arcs</h1>
+      <p class="lec-page__lede">
+        Curated sequences of related strips. Read an arc on its own, or follow the full reading
+        order.
+      </p>
+    </header>
+
+    <div class="lec-arc-grid">
+      {
+        arcs.map((arc, index) => {
+          const cover = arc.strips[0];
+          const image = comicImage(cover.id);
+          return (
+            <article class="lec-arc-card">
+              <a
+                href={arcPath(arc)}
+                class="lec-arc-card__media"
+                aria-label={`Open arc: ${arc.data.title}`}
+              >
+                <Image
+                  src={image}
+                  alt={cover.data.alt}
+                  format="webp"
+                  widths={COMIC_WIDTHS}
+                  sizes="(min-width: 1220px) 570px, (min-width: 760px) 47vw, calc(100vw - 2rem)"
+                  class="lec-arc-card__img"
+                  loading={index < 2 ? 'eager' : 'lazy'}
+                  fetchpriority={index === 0 ? 'high' : 'auto'}
+                  decoding="async"
+                />
+              </a>
+              <div class="lec-arc-card__body">
+                <p class="lec-kicker">Narrative arc</p>
+                <h2 class="lec-arc-card__title">
+                  <a href={arcPath(arc)}>{arc.data.title}</a>
+                </h2>
+                <p class="lec-arc-card__description">{arc.data.description}</p>
+                <p class="lec-arc-card__meta">
+                  {arc.strips.length} strips · starts with {comicNumber(cover)}
+                </p>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+</ComicsLayout>

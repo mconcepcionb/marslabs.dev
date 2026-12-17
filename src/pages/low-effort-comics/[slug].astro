@@ -6,6 +6,7 @@ import {
   absoluteUrl,
   COMIC_WIDTHS,
   COMICS,
+  type Comic,
   characterPath,
   comicDateAttr,
   comicImage,
@@ -14,15 +15,21 @@ import {
   comicPath,
   formatComicDate,
   getCharacters,
-  getComics,
-  sortComicsNewest,
+  getComicsByReadingOrder,
 } from '../../lib/comics';
+import {
+  arcPath,
+  arcsForComic,
+  getEditorialData,
+  getRelatedComics,
+  topicPath,
+  topicsForComic,
+} from '../../lib/editorial';
 
 export async function getStaticPaths() {
-  const comics = await getComics();
-  const newest = sortComicsNewest(comics);
+  const comics = await getComicsByReadingOrder();
   const first = comics[0];
-  const latest = newest[0];
+  const last = comics[comics.length - 1];
 
   return comics.map((comic, index) => ({
     params: { slug: comic.id },
@@ -31,26 +38,32 @@ export async function getStaticPaths() {
       first,
       prev: comics[index - 1],
       next: comics[index + 1],
-      latest,
+      last,
     },
   }));
 }
 
 interface Props {
-  comic: Awaited<ReturnType<typeof getComics>>[number];
-  first: Awaited<ReturnType<typeof getComics>>[number];
-  prev?: Awaited<ReturnType<typeof getComics>>[number];
-  next?: Awaited<ReturnType<typeof getComics>>[number];
-  latest: Awaited<ReturnType<typeof getComics>>[number];
+  comic: Comic;
+  first: Comic;
+  prev?: Comic;
+  next?: Comic;
+  last: Comic;
 }
 
-const { comic, first, prev, next, latest } = Astro.props;
+const { comic, first, prev, next, last } = Astro.props;
 const image = comicImage(comic.id);
 const imageUrl = absoluteUrl(image.src);
 const canonical = absoluteUrl(comicPath(comic));
 
-const characters = await getCharacters();
+const [{ comics: readingComics, topics, arcs }, characters] = await Promise.all([
+  getEditorialData(),
+  getCharacters(),
+]);
 const cast = characters.filter((character) => comic.data.characters.includes(character.id));
+const comicTopics = topicsForComic(comic, topics);
+const comicArcs = arcsForComic(comic, arcs);
+const related = getRelatedComics(comic, readingComics, arcs, 3);
 
 const title = `${comic.data.title} — ${COMICS.series} ${comicNumber(comic)} | ${COMICS.publisher}`;
 const ogTitle = `${comic.data.title} — ${COMICS.series} ${comicNumber(comic)}`;
@@ -139,7 +152,7 @@ const blueskyShareUrl = `https://bsky.app/intent/compose?text=${encodeURICompone
         first={first}
         prev={prev}
         next={next}
-        latest={latest}
+        last={last}
         position="top"
       />
 
@@ -179,7 +192,7 @@ const blueskyShareUrl = `https://bsky.app/intent/compose?text=${encodeURICompone
         first={first}
         prev={prev}
         next={next}
-        latest={latest}
+        last={last}
         position="bottom"
       />
 
@@ -187,34 +200,141 @@ const blueskyShareUrl = `https://bsky.app/intent/compose?text=${encodeURICompone
         Keyboard: <kbd>←</kbd> previous <kbd>→</kbd> next
       </p>
 
-      {
-        (comic.data.transcript || cast.length > 0) && (
-          <div class="lec-comic__notes">
-            {comic.data.transcript && (
-              <details class="lec-details">
-                <summary>Dialogue transcript</summary>
-                <div class="lec-details__body lec-transcript">{comic.data.transcript}</div>
-              </details>
-            )}
+      <div class="lec-comic__notes">
+        {
+          comicTopics.length > 0 && (
+            <div class="lec-taxonomy">
+              <p class="lec-kicker">Topics</p>
+              <ul class="lec-chip-list" aria-label="Topics">
+                {comicTopics.map((topic) => (
+                  <li>
+                    <a href={topicPath(topic)} class="lec-chip">
+                      {topic.data.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
 
-            {cast.length > 0 && (
-              <section class="lec-cast" aria-labelledby="cast-title">
-                <h2 id="cast-title" class="lec-section-title">
-                  Cast
-                </h2>
-                <ul class="lec-cast__list">
-                  {cast.map((character) => (
-                    <li>
-                      <a href={characterPath(character)} class="lec-cast__link">
-                        {character.data.name}
-                        <span aria-hidden="true">→</span>
+        {
+          comicArcs.length > 0 && (
+            <div class="lec-arc-context">
+              <p class="lec-kicker">
+                Narrative {comicArcs.length > 1 ? 'arcs' : 'arc'}
+              </p>
+              {comicArcs.map(({ arc, index, total, prev: arcPrev, next: arcNext }) => (
+                <div class="lec-arc-context__item">
+                  <h2 class="lec-arc-context__title">
+                    <a href={arcPath(arc)}>{arc.data.title}</a>
+                  </h2>
+                  <p class="lec-meta">
+                    Strip {index + 1} of {total} in this arc
+                  </p>
+                  <nav class="lec-arc-nav" aria-label={`${arc.data.title} arc navigation`}>
+                    {arcPrev ? (
+                      <a
+                        href={comicPath(arcPrev)}
+                        class="lec-arc-nav__item"
+                        aria-label={`Previous strip in ${arc.data.title}: ${comicNumber(arcPrev)} — ${arcPrev.data.title}`}
+                      >
+                        ← Previous in arc
                       </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </div>
+                    ) : (
+                      <span class="lec-arc-nav__item is-disabled" aria-disabled="true">
+                        ← Previous in arc
+                      </span>
+                    )}
+                    {arcNext ? (
+                      <a
+                        href={comicPath(arcNext)}
+                        class="lec-arc-nav__item"
+                        aria-label={`Next strip in ${arc.data.title}: ${comicNumber(arcNext)} — ${arcNext.data.title}`}
+                      >
+                        Next in arc →
+                      </a>
+                    ) : (
+                      <span class="lec-arc-nav__item is-disabled" aria-disabled="true">
+                        Next in arc →
+                      </span>
+                    )}
+                  </nav>
+                </div>
+              ))}
+            </div>
+          )
+        }
+
+        {comic.data.transcript && (
+          <details class="lec-details">
+            <summary>Dialogue transcript</summary>
+            <div class="lec-details__body lec-transcript">{comic.data.transcript}</div>
+          </details>
+        )}
+
+        {
+          cast.length > 0 && (
+            <section class="lec-cast" aria-labelledby="cast-title">
+              <h2 id="cast-title" class="lec-section-title">
+                Cast
+              </h2>
+              <ul class="lec-cast__list">
+                {cast.map((character) => (
+                  <li>
+                    <a href={characterPath(character)} class="lec-cast__link">
+                      {character.data.name}
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </div>
+
+      {
+        related.length > 0 && (
+          <section class="lec-related" aria-labelledby="related-title">
+            <header class="lec-section-head">
+              <h2 id="related-title" class="lec-section-title">
+                Related strips
+              </h2>
+              <a href="/low-effort-comics/archive/" class="lec-text-link">
+                Full reading order →
+              </a>
+            </header>
+            <div class="lec-related__grid">
+              {related.map((relatedComic) => (
+                <article class="lec-mini-card">
+                  <a href={comicPath(relatedComic)} class="lec-mini-card__link">
+                    <span class="lec-mini-card__thumb">
+                      <Image
+                        src={comicImage(relatedComic.id)}
+                        alt={relatedComic.data.alt}
+                        format="webp"
+                        widths={COMIC_WIDTHS}
+                        sizes="(min-width: 900px) 380px, (min-width: 560px) 45vw, calc(100vw - 2rem)"
+                        class="lec-mini-card__img"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </span>
+                    <span class="lec-mini-card__body">
+                      <span class="lec-kicker">
+                        {comicNumber(relatedComic)} <span aria-hidden="true">·</span>{' '}
+                        <time datetime={comicDateAttr(relatedComic)}>
+                          {formatComicDate(relatedComic.data.date)}
+                        </time>
+                      </span>
+                      <span class="lec-mini-card__title">{relatedComic.data.title}</span>
+                    </span>
+                  </a>
+                </article>
+              ))}
+            </div>
+          </section>
         )
       }
     </div>

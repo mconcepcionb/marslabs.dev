@@ -10,28 +10,41 @@ import {
   comicNumber,
   comicPath,
   formatComicDate,
-  getComics,
-  sortComicsNewest,
+  getComicsByPublication,
+  getComicsByReadingOrder,
+  getComicsNewest,
 } from '../../lib/comics';
 
 interface Props {
-  order: 'newest' | 'oldest';
+  order: 'reading' | 'newest' | 'oldest';
 }
 
 const { order } = Astro.props;
 
-const comics = await getComics();
-const newest = sortComicsNewest(comics);
+const [reading, newest, publication] = await Promise.all([
+  getComicsByReadingOrder(),
+  getComicsNewest(),
+  getComicsByPublication(),
+]);
 const latest = newest[0];
-const items = order === 'newest' ? newest : comics;
+const items = order === 'reading' ? reading : order === 'newest' ? newest : publication;
 const latestImage = comicImage(latest.id);
 
-const title =
-  order === 'newest'
-    ? `Archive — ${COMICS.series} | ${COMICS.publisher}`
-    : `Archive, oldest first — ${COMICS.series} | ${COMICS.publisher}`;
+const orderLabel =
+  order === 'reading'
+    ? 'reading order'
+    : order === 'newest'
+      ? 'publication order, newest first'
+      : 'publication order, oldest first';
 
-const description = `Browse all ${comics.length} strips of ${COMICS.series}, ${order === 'newest' ? 'newest first' : 'oldest first'}, with titles, comic numbers and publication dates.`;
+const title =
+  order === 'reading'
+    ? `Archive — ${COMICS.series} | ${COMICS.publisher}`
+    : order === 'newest'
+      ? `Archive, newest first — ${COMICS.series} | ${COMICS.publisher}`
+      : `Archive, oldest first — ${COMICS.series} | ${COMICS.publisher}`;
+
+const description = `Browse all ${reading.length} strips of ${COMICS.series} in ${orderLabel}, with titles, comic numbers and publication dates.`;
 ---
 
 <ComicsLayout
@@ -50,15 +63,20 @@ const description = `Browse all ${comics.length} strips of ${COMICS.series}, ${o
         {COMICS.series} <span class="lec-kicker__sep" aria-hidden="true">✦</span> Archive
       </p>
       <h1 class="lec-page__title">Archive</h1>
-      <p class="lec-page__lede">
-        All {comics.length} strips, {order === 'newest' ? 'newest first' : 'oldest first'}.
-      </p>
+      <p class="lec-page__lede">All {reading.length} strips in {orderLabel}.</p>
     </header>
 
     <div class="lec-archive__toolbar">
       <nav class="lec-order-switch" aria-label="Archive order">
         <a
           href="/low-effort-comics/archive/"
+          class="lec-order-switch__item"
+          aria-current={order === 'reading' ? 'page' : undefined}
+        >
+          Reading order
+        </a>
+        <a
+          href="/low-effort-comics/archive/publication/"
           class="lec-order-switch__item"
           aria-current={order === 'newest' ? 'page' : undefined}
         >
@@ -78,9 +96,7 @@ const description = `Browse all ${comics.length} strips of ${COMICS.series}, ${o
     <div class="lec-archive__grid">
       {
         items.map((comic, index) => (
-          <article
-            class:list={['lec-archive-card', comic.id === latest.id && 'is-latest']}
-          >
+          <article class:list={['lec-archive-card', comic.id === latest.id && 'is-latest']}>
             <a href={comicPath(comic)} class="lec-archive-card__link">
               <span class="lec-archive-card__thumb">
                 <Image
@@ -98,7 +114,10 @@ const description = `Browse all ${comics.length} strips of ${COMICS.series}, ${o
               <span class="lec-archive-card__body">
                 <span class="lec-archive-card__meta">
                   <span class="lec-kicker">{comicNumber(comic)}</span>
-                  {comic.id === latest.id && <span class="lec-badge">Latest</span>}
+                  {order === 'reading' && (
+                    <span class="lec-archive-card__position">Read {index + 1}</span>
+                  )}
+                  {comic.id === latest.id && <span class="lec-badge">Latest published</span>}
                 </span>
                 <span class="lec-archive-card__title">{comic.data.title}</span>
                 <time class="lec-archive-card__date" datetime={comicDateAttr(comic)}>

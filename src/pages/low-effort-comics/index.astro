@@ -12,17 +12,18 @@ import {
   comicPath,
   formatComicDate,
   getCharacters,
-  getComics,
+  getComicsByReadingOrder,
+  getComicsNewest,
   randomComicPath,
-  sortComicsNewest,
 } from '../../lib/comics';
 
-const comics = await getComics();
-const newest = sortComicsNewest(comics);
+const comics = await getComicsByReadingOrder();
+const newest = await getComicsNewest();
 const characters = await getCharacters();
 
 const latest = newest[0];
 const first = comics[0];
+const last = comics[comics.length - 1];
 const latestIndex = comics.findIndex((comic) => comic.id === latest.id);
 const latestPrev = comics[latestIndex - 1];
 const latestNext = comics[latestIndex + 1];
@@ -96,7 +97,7 @@ const description = `${COMICS.tagline} ${COMICS.premise}`;
       first={first}
       prev={latestPrev}
       next={latestNext}
-      latest={latest}
+      last={last}
       position="top"
       hideDisabled
     />

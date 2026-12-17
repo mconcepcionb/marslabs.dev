@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets';
+import ComicList from '../../../components/comics/ComicList.astro';
+import ComicsLayout from '../../../layouts/ComicsLayout.astro';
+import {
+  absoluteUrl,
+  COMIC_WIDTHS,
+  COMICS,
+  comicImage,
+  comicNumber,
+  comicPath,
+} from '../../../lib/comics';
+import { getArcs, type ResolvedArc } from '../../../lib/editorial';
+
+export async function getStaticPaths() {
+  const arcs = await getArcs();
+  return arcs.map((arc) => ({ params: { slug: arc.id }, props: { arc } }));
+}
+
+interface Props {
+  arc: ResolvedArc;
+}
+
+const { arc } = Astro.props;
+const cover = arc.strips[0];
+const image = comicImage(cover.id);
+
+const title = `${arc.data.title} — ${COMICS.series} Arc | ${COMICS.publisher}`;
+const description = `${arc.data.description} ${arc.strips.length} strips.`;
+---
+
+<ComicsLayout
+  title={title}
+  description={description}
+  active="arcs"
+  ogTitle={`${arc.data.title} — ${COMICS.series}`}
+  ogImage={absoluteUrl(image.src)}
+  ogImageAlt={cover.data.alt}
+  ogImageWidth={image.width}
+  ogImageHeight={image.height}
+>
+  <article class="lec-container lec-page lec-arc-page">
+    <header class="lec-page__head">
+      <p class="lec-kicker">
+        <a href="/low-effort-comics/arcs/" class="lec-kicker__link">Arcs</a>
+        <span class="lec-kicker__sep" aria-hidden="true">✦</span>
+        <span>{COMICS.series}</span>
+      </p>
+      <h1 class="lec-page__title">{arc.data.title}</h1>
+      <p class="lec-page__lede">{arc.data.description}</p>
+      <div class="lec-arc-page__actions">
+        <a href={comicPath(cover)} class="lec-action lec-action--primary">
+          Read from the beginning
+          <span class="lec-action__meta">{comicNumber(cover)}</span>
+        </a>
+        <span class="lec-meta">
+          {arc.strips.length} {arc.strips.length === 1 ? 'strip' : 'strips'}
+        </span>
+      </div>
+    </header>
+
+    <figure class="lec-arc-page__cover">
+      <a
+        href={comicPath(cover)}
+        class="lec-comic-frame lec-arc-cover-link"
+        aria-label={`Start ${arc.data.title} with ${comicNumber(cover)} — ${cover.data.title}`}
+      >
+        <Image
+          src={image}
+          alt={cover.data.alt}
+          format="webp"
+          widths={COMIC_WIDTHS}
+          sizes="(min-width: 1240px) 1180px, calc(100vw - 2rem)"
+          class="lec-comic-img"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </a>
+    </figure>
+
+    <section class="lec-arc-page__strips" aria-labelledby="arc-strips-title">
+      <div class="lec-section-head">
+        <h2 id="arc-strips-title" class="lec-section-title">
+          Strips in this arc
+        </h2>
+        <span class="lec-meta">{arc.strips.length} total</span>
+      </div>
+      <ComicList comics={arc.strips} />
+    </section>
+
+    <p class="lec-page__back">
+      <a href="/low-effort-comics/arcs/" class="lec-text-link">← All arcs</a>
+      <a href="/low-effort-comics/archive/" class="lec-text-link">Full reading order →</a>
+    </p>
+  </article>
+</ComicsLayout>

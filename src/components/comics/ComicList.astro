@@ -1,0 +1,37 @@
+---
+import {
+  type Comic,
+  comicDateAttr,
+  comicNumber,
+  comicPath,
+  formatComicDate,
+} from '../../lib/comics';
+
+interface Props {
+  comics: Comic[];
+}
+
+const { comics } = Astro.props;
+---
+
+<ol class="lec-comic-list">
+  {
+    comics.map((comic, index) => (
+      <li>
+        <a href={comicPath(comic)} class="lec-comic-row">
+          <span class="lec-comic-row__index" aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <span class="lec-kicker">{comicNumber(comic)}</span>
+          <span class="lec-comic-row__title">{comic.data.title}</span>
+          <time class="lec-comic-row__date" datetime={comicDateAttr(comic)}>
+            {formatComicDate(comic.data.date)}
+          </time>
+          <span class="lec-comic-row__arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ol>

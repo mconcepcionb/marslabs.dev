@@ -101,14 +101,34 @@ const sortComicsOldest = (comics: Comic[]): Comic[] =>
     (a, b) => a.data.date.valueOf() - b.data.date.valueOf() || a.data.order - b.data.order,
   );
 
-export const sortComicsNewest = (comics: Comic[]): Comic[] => sortComicsOldest(comics).reverse();
+const sortComicsNewest = (comics: Comic[]): Comic[] => sortComicsOldest(comics).reverse();
 
-export async function getComics(): Promise<Comic[]> {
+export async function getComicsByPublication(): Promise<Comic[]> {
   return sortComicsOldest(await getCollection('comics'));
 }
 
 export async function getComicsNewest(): Promise<Comic[]> {
   return sortComicsNewest(await getCollection('comics'));
+}
+
+export async function getComicsByReadingOrder(): Promise<Comic[]> {
+  const comics = await getCollection('comics');
+  const seen = new Map<number, string>();
+  for (const comic of comics) {
+    if (!Number.isFinite(comic.data.readingOrder)) {
+      throw new Error(`Comic "${comic.id}" has an invalid readingOrder.`);
+    }
+    const duplicate = seen.get(comic.data.readingOrder);
+    if (duplicate) {
+      throw new Error(
+        `Duplicate readingOrder ${comic.data.readingOrder}: "${duplicate}" and "${comic.id}".`,
+      );
+    }
+    seen.set(comic.data.readingOrder, comic.id);
+  }
+  return [...comics].sort(
+    (a, b) => a.data.readingOrder - b.data.readingOrder || a.data.order - b.data.order,
+  );
 }
 
 export async function getCharacters(): Promise<ComicCharacter[]> {

@@ -1,6 +1,6 @@
 ---
 interface Props {
-  active?: 'latest' | 'archive' | 'characters';
+  active?: 'latest' | 'archive' | 'characters' | 'topics' | 'arcs';
 }
 
 const { active } = Astro.props;
@@ -9,6 +9,8 @@ const links = [
   { key: 'latest', href: '/low-effort-comics/', label: 'Latest' },
   { key: 'archive', href: '/low-effort-comics/archive/', label: 'Archive' },
   { key: 'characters', href: '/low-effort-comics/characters/', label: 'Characters' },
+  { key: 'topics', href: '/low-effort-comics/topics/', label: 'Topics' },
+  { key: 'arcs', href: '/low-effort-comics/arcs/', label: 'Arcs' },
 ] as const;
 ---
 

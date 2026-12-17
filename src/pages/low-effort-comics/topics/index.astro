@@ -1,0 +1,62 @@
+---
+import ComicsLayout from '../../../layouts/ComicsLayout.astro';
+import { absoluteUrl, COMICS, comicImage, getComicsByReadingOrder } from '../../../lib/comics';
+import { getTopics, topicPath } from '../../../lib/editorial';
+
+const [comics, topics] = await Promise.all([getComicsByReadingOrder(), getTopics()]);
+const hero = comics[0];
+const heroImage = comicImage(hero.id);
+
+const counts = new Map(
+  topics.map((topic) => [
+    topic.id,
+    comics.filter((comic) => comic.data.topics.includes(topic.id)).length,
+  ]),
+);
+
+const title = `Topics — ${COMICS.series} | ${COMICS.publisher}`;
+const description = `Browse ${COMICS.series} strips by topic: model behavior, economics, engineering, security and governance, industry hype, art and authorship, work and education, human relationships and the human condition.`;
+---
+
+<ComicsLayout
+  title={title}
+  description={description}
+  active="topics"
+  ogTitle={`Topics — ${COMICS.series}`}
+  ogImage={absoluteUrl(heroImage.src)}
+  ogImageAlt={hero.data.alt}
+  ogImageWidth={heroImage.width}
+  ogImageHeight={heroImage.height}
+>
+  <section class="lec-container lec-page">
+    <header class="lec-page__head">
+      <p class="lec-kicker">
+        {COMICS.series} <span class="lec-kicker__sep" aria-hidden="true">✦</span> Index
+      </p>
+      <h1 class="lec-page__title">Topics</h1>
+      <p class="lec-page__lede">
+        Recurring themes across {COMICS.series}. Each topic collects its strips in reading order.
+      </p>
+    </header>
+
+    <div class="lec-topic-grid">
+      {
+        topics.map((topic) => {
+          const count = counts.get(topic.id) ?? 0;
+          return (
+            <article class="lec-topic-card">
+              <p class="lec-kicker">Topic</p>
+              <h2 class="lec-topic-card__name">
+                <a href={topicPath(topic)}>{topic.data.name}</a>
+              </h2>
+              <p class="lec-topic-card__description">{topic.data.description}</p>
+              <p class="lec-topic-card__meta">
+                {count} {count === 1 ? 'strip' : 'strips'}
+              </p>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+</ComicsLayout>

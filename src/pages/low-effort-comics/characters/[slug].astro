@@ -12,12 +12,11 @@ import {
   comicPath,
   formatComicDate,
   getCharacters,
-  getComics,
+  getComicsByReadingOrder,
 } from '../../../lib/comics';
 
 export async function getStaticPaths() {
-  const characters = await getCharacters();
-  const comics = await getComics();
+  const [characters, comics] = await Promise.all([getCharacters(), getComicsByReadingOrder()]);
 
   return characters.map((character) => ({
     params: { slug: character.id },
@@ -30,11 +29,11 @@ export async function getStaticPaths() {
 
 interface Props {
   character: Awaited<ReturnType<typeof getCharacters>>[number];
-  appearances: Awaited<ReturnType<typeof getComics>>;
+  appearances: Awaited<ReturnType<typeof getComicsByReadingOrder>>;
 }
 
 const { character, appearances } = Astro.props;
-const firstComic = (await getComics())[0];
+const firstComic = (await getComicsByReadingOrder())[0];
 const image = characterImage(character.id);
 const imageUrl = absoluteUrl(image.src);
 const count = appearances.length;
