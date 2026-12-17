@@ -39,9 +39,9 @@ must stay out of git while the optimized masters are versioned.
 
 | Id         | Title                                   | Repo        | Phase | Finding | Depends on  | Status  |
 | ---------- | --------------------------------------- | ----------- | ----- | ------- | ----------- | ------- |
-| ticket-001 | WebP import pipeline and content model  | marslabs.dev | 1    | -       | -           | planned |
-| ticket-002 | Gallery and strip detail pages          | marslabs.dev | 1    | -       | ticket-001  | planned |
-| ticket-003 | Character sheets and navigation entry   | marslabs.dev | 1    | -       | ticket-002  | planned |
+| ticket-001 | WebP import pipeline and content model  | marslabs.dev | 1    | -       | -           | done    |
+| ticket-002 | Gallery and strip detail pages          | marslabs.dev | 1    | -       | ticket-001  | done    |
+| ticket-003 | Character sheets and navigation entry   | marslabs.dev | 1    | -       | ticket-002  | done    |
 
 ## Risk
 
