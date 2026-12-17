@@ -48,4 +48,28 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { blog, metrics, services, projects };
+const comics = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/comics' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    alt: z.string(),
+    order: z.number(),
+    characters: z.array(z.string()).default([]),
+    source: z.string(),
+  }),
+});
+
+const comicCharacters = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/comic-characters' }),
+  schema: z.object({
+    name: z.string(),
+    role: z.string(),
+    summary: z.string(),
+    alt: z.string(),
+    order: z.number(),
+    source: z.string(),
+  }),
+});
+
+export const collections = { blog, metrics, services, projects, comics, comicCharacters };

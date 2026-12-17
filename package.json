@@ -13,6 +13,7 @@
     "preview": "astro preview",
     "perf": "node scripts/perf-budget.mjs",
     "capture": "node scripts/capture.mjs",
+    "comics:import": "node scripts/import-comics.mjs",
     "astro": "astro",
     "check": "astro check",
     "lint": "biome check .",
@@ -50,6 +51,7 @@
     "lefthook": "^2.1.14",
     "playwright": "^1.63.0",
     "playwright-core": "^1.63.0",
+    "sharp": "0.35.4",
     "typescript": "^6.0.3"
   }
 }

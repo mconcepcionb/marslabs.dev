@@ -17,5 +17,9 @@ live/
 .playwright-cli/
 skills-lock.json
 
+# Fuentes originales (PNG a resolucion completa) de Low Effort Comics.
+# Solo se versionan los WebP optimizados de src/assets/comics/.
+sources/
+
 # Gestor de paquetes: pnpm es el canónico (ver pnpm-lock.yaml)
 package-lock.json

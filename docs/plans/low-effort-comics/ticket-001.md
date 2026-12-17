@@ -3,7 +3,7 @@ id: ticket-001
 plan: low-effort-comics
 repo: marslabs.dev
 phase: 1
-status: planned
+status: done
 depends_on: []
 ---
 
@@ -78,4 +78,19 @@ pnpm lint && pnpm typecheck
 
 ## Result
 
-Pending.
+- Copied the 22 comic PNGs (including the unreferenced `(1)` duplicate) and 6
+  character sheet PNGs to `sources/low-effort-comics/`, ignored in `.gitignore`
+  and `.dockerignore`.
+- Added `scripts/import-comics.mjs` (`pnpm comics:import`), reading `source:`
+  from each markdown entry and writing WebP quality 82 (effort 6) to
+  `src/assets/comics/<id>.webp` or `src/assets/comics/characters/<id>.webp`.
+  Skips outputs newer than their source unless `--force`; adds `sharp` 0.35.4
+  as a devDependency.
+- Added `comics` (21 markdown entries) and `comicCharacters` (6 markdown
+  entries) collections with English titles, summaries, alt text, order, cast
+  links and source filenames, plus `src/lib/comics.ts` image lookups and
+  responsive width presets.
+- Verification: second `pnpm comics:import` run reported
+  `0 convertido(s), 27 sin cambios`; `git check-ignore sources/low-effort-comics/comics`
+  returned the directory; 21 strip + 6 character WebP masters total 13.6 MB;
+  `pnpm lint` and `pnpm typecheck` green.
