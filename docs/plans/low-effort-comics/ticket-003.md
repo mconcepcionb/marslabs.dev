@@ -3,7 +3,7 @@ id: ticket-003
 plan: low-effort-comics
 repo: marslabs.dev
 phase: 1
-status: planned
+status: done
 depends_on: [ticket-002]
 ---
 
@@ -68,4 +68,14 @@ pnpm perf
 
 ## Result
 
-Pending.
+- Added `src/pages/low-effort-comics/characters/index.astro`: halftone hero
+  with back link, grid of the 6 character sheets (name, role, summary, alt
+  text) ordered by `order`, anchor ids on each card and "Appears in" chips
+  linking to matching strip pages.
+- Added `{ href: '/low-effort-comics', label: 'Comics' }` to the shared `nav`
+  in `src/layouts/Layout.astro`, covering desktop and mobile menus.
+- Verification: `pnpm lint`, `pnpm typecheck`, `pnpm build` green
+  (`54 páginas · 1,95 s · 13,5 KB media`); `pnpm perf` green on `/` and the
+  blog post (FCP 72 ms / 56 ms, CLS 0.0000). Playwright checks on the characters
+  page and mobile views reported no console errors. The build-updated metrics
+  files were reverted to keep the ticket atomic.
