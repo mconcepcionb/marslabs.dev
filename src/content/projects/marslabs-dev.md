@@ -13,8 +13,8 @@ por imagen y medido con datos reales antes de afirmar nada.
 
 ## Qué se midió
 
-- **54 páginas** generadas en **1,81 s** de build.
-- **~13,5 KB de HTML por página** servida (media).
+- **66 páginas** generadas en **1,97 s** de build.
+- **~12,4 KB de HTML por página** servida (media).
 - **CLS de 0,000** en carga real, medido con PerformanceObserver.
 
 Los números se pueden verificar en esta misma página, con las herramientas del

@@ -34,6 +34,7 @@ must stay out of git while the optimized masters are versioned.
 | Phase | Name           | Tickets                | Release tag |
 | ----- | -------------- | ---------------------- | ----------- |
 | 1     | Comics section | ticket-001, ticket-002, ticket-003 | v0.5.0      |
+| 2     | New strips     | ticket-005                         | v0.5.2      |
 
 ## Tickets
 
@@ -43,6 +44,7 @@ must stay out of git while the optimized masters are versioned.
 | ticket-002 | Gallery and strip detail pages          | marslabs.dev | 1    | -       | ticket-001  | done    |
 | ticket-003 | Character sheets and navigation entry   | marslabs.dev | 1    | -       | ticket-002  | done    |
 | ticket-004 | Trim section to titles and comics       | marslabs.dev | 1    | -       | -           | done    |
+| ticket-005 | Add twelve new strips                    | marslabs.dev | 2    | -       | -           | done    |
 
 ## Risk
 
@@ -57,8 +59,8 @@ must stay out of git while the optimized masters are versioned.
 
 ## End state
 
-`/low-effort-comics/` shows the 21 strips in English with a featured strip and
-grid, each strip has a zoomable detail page with cast and prev/next links,
+`/low-effort-comics/` shows the 33 strips in English with their titles in a
+grid, each strip has a zoomable detail page with prev/next title links,
 `/low-effort-comics/characters/` shows the 6 character sheets, and the main
 navigation links to the section. `pnpm comics:import` can regenerate the WebP
 masters from the ignored sources at any time.
