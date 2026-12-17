@@ -2,107 +2,33 @@
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import { COMIC_WIDTHS, comicImage, comicNumber } from '../../lib/comics';
+import { COMIC_WIDTHS, comicImage } from '../../lib/comics';
 import '../../styles/comics.css';
 
 const comics = (await getCollection('comics')).sort((a, b) => a.data.order - b.data.order);
-const characters = await getCollection('comicCharacters');
-const [featured, ...rest] = comics;
 ---
 
-<Layout
-  title="Low Effort Comics - Mars Labs"
-  description="Low Effort Comics: AI-made one-page fantasy strips about a mediocre summoner, his long-suffering demons and the terrible economics of running a dungeon."
->
-  <section class="lec-hero relative overflow-hidden border-b border-border/60">
-    <div class="lec-hero__dots" aria-hidden="true"></div>
-    <div class="relative mx-auto max-w-6xl px-6 pt-14 pb-12 sm:pt-18 sm:pb-14">
-      <p class="eyebrow">Low Effort Comics · AI-made, dungeon-approved</p>
-      <div class="mt-5 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-        <div class="max-w-3xl">
-          <h1 class="font-display text-4xl leading-[0.95] font-bold tracking-tight text-balance sm:text-6xl lg:text-7xl">
-            Low Effort <span class="text-primary">Comics</span>
-          </h1>
-          <p class="mt-6 max-w-2xl text-lg text-pretty text-muted-foreground">
-            One-page fantasy strips about a mediocre summoner, his long-suffering demons and the
-            terrible economics of running a dungeon. Drawn by AI, approved by nobody.
-          </p>
-        </div>
-        <dl class="lec-stats shrink-0">
-          <div>
-            <dt>Strips</dt>
-            <dd>{comics.length}</dd>
-          </div>
-          <div>
-            <dt>Character sheets</dt>
-            <dd>{characters.length}</dd>
-          </div>
-          <div>
-            <dt>Effort</dt>
-            <dd>Low</dd>
-          </div>
-        </dl>
-      </div>
-      <div class="mt-8 flex flex-wrap items-center gap-3">
-        <a
-          href="/low-effort-comics/characters/"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-border px-5 py-2.5 text-sm font-semibold transition-colors hover:border-primary/60 hover:text-primary"
-        >Meet the cast
-          <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
-        </a>
-        <span class="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-          New strips whenever the models cooperate
-        </span>
-      </div>
-    </div>
-  </section>
+<Layout title="Low Effort Comics - Mars Labs">
+  <section class="mx-auto max-w-6xl px-6 py-12 sm:py-16">
+    <header class="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-border/60 pb-6">
+      <h1 class="font-display text-3xl font-bold tracking-tight sm:text-4xl">Low Effort Comics</h1>
+      <a
+        href="/low-effort-comics/characters/"
+        class="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary-soft"
+      >Character sheets
+        <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
+      </a>
+    </header>
 
-  <section class="mx-auto max-w-6xl px-6 py-14 sm:py-16" aria-label="Comics">
-    {
-      featured && (
-        <article class="lec-card card-glow group relative mb-6 rounded-2xl border border-border bg-card transition-colors hover:border-primary/50">
-          <a href={`/low-effort-comics/${featured.id}/`} class="block">
-            <div class="relative overflow-hidden rounded-t-2xl border-b border-border/60 bg-black/30">
-              <Image
-                src={comicImage(featured.id)}
-                alt={featured.data.alt}
-                format="webp"
-                widths={COMIC_WIDTHS}
-                sizes="(min-width: 1152px) 1104px, 100vw"
-                class="lec-card__img h-auto w-full"
-                loading="eager"
-                fetchpriority="high"
-                decoding="async"
-              />
-            </div>
-            <div class="p-6 sm:p-8">
-              <div class="flex flex-wrap items-center gap-3 font-mono text-xs tracking-wider text-muted-foreground uppercase">
-                <span class="text-primary">No. {comicNumber(featured.data.order)}</span>
-                <span aria-hidden="true">·</span>
-                <span>Featured strip</span>
-              </div>
-              <h2 class="mt-3 font-display text-2xl font-bold tracking-tight transition-colors group-hover:text-primary sm:text-3xl">
-                {featured.data.title}
-              </h2>
-              <p class="mt-3 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                {featured.data.summary}
-              </p>
-              <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-                Read strip
-                <svg class="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
-              </span>
-            </div>
-          </a>
-        </article>
-      )
-    }
-
-    <div class="grid gap-6 md:grid-cols-2">
+    <div class="grid gap-x-6 gap-y-10 md:grid-cols-2">
       {
-        rest.map((comic) => (
-          <article class="lec-card card-glow group relative flex flex-col rounded-2xl border border-border bg-card transition-colors hover:border-primary/50">
-            <a href={`/low-effort-comics/${comic.id}/`} class="flex h-full flex-col">
-              <div class="relative overflow-hidden rounded-t-2xl border-b border-border/60 bg-black/30">
+        comics.map((comic, index) => (
+          <article class="lec-card group">
+            <a
+              href={`/low-effort-comics/${comic.id}/`}
+              class="block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            >
+              <div class="overflow-hidden rounded-xl border border-border bg-black/30 transition-colors group-hover:border-primary/50">
                 <Image
                   src={comicImage(comic.id)}
                   alt={comic.data.alt}
@@ -110,51 +36,18 @@ const [featured, ...rest] = comics;
                   widths={COMIC_WIDTHS}
                   sizes="(min-width: 768px) 540px, 100vw"
                   class="lec-card__img h-auto w-full"
-                  loading="lazy"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={index === 0 ? 'high' : 'auto'}
                   decoding="async"
                 />
               </div>
-              <div class="flex flex-1 flex-col p-5 sm:p-6">
-                <p class="font-mono text-xs tracking-wider text-primary uppercase">
-                  No. {comicNumber(comic.data.order)}
-                </p>
-                <h2 class="mt-2 font-display text-xl font-bold leading-snug tracking-tight transition-colors group-hover:text-primary">
-                  {comic.data.title}
-                </h2>
-                <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {comic.data.summary}
-                </p>
-                <span class="mt-auto inline-flex items-center gap-1.5 self-start pt-4 text-sm font-medium text-primary">
-                  Read strip
-                  <svg class="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
-                </span>
-              </div>
+              <h2 class="mt-3 font-display text-lg font-bold tracking-tight transition-colors group-hover:text-primary sm:text-xl">
+                {comic.data.title}
+              </h2>
             </a>
           </article>
         ))
       }
-    </div>
-
-    <div class="mt-14">
-      <a
-        href="/low-effort-comics/characters/"
-        class="lec-card card-glow group flex flex-col items-start justify-between gap-6 rounded-3xl border border-border bg-card p-8 transition-colors hover:border-primary/50 sm:flex-row sm:items-center sm:p-10"
-      >
-        <div>
-          <p class="eyebrow">The cast</p>
-          <h2 class="mt-3 font-display text-2xl font-bold tracking-tight sm:text-3xl">
-            Six character sheets, one suspiciously calm imp
-          </h2>
-          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Turnarounds, expressions and reference details for the summoner, his demons and the
-            people who probably should not be summoning anything.
-          </p>
-        </div>
-        <span class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity group-hover:opacity-90">
-          Meet the cast
-          <svg class="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
-        </span>
-      </a>
     </div>
   </section>
 </Layout>

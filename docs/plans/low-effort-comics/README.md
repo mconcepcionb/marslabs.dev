@@ -42,6 +42,7 @@ must stay out of git while the optimized masters are versioned.
 | ticket-001 | WebP import pipeline and content model  | marslabs.dev | 1    | -       | -           | done    |
 | ticket-002 | Gallery and strip detail pages          | marslabs.dev | 1    | -       | ticket-001  | done    |
 | ticket-003 | Character sheets and navigation entry   | marslabs.dev | 1    | -       | ticket-002  | done    |
+| ticket-004 | Trim section to titles and comics       | marslabs.dev | 1    | -       | -           | done    |
 
 ## Risk
 

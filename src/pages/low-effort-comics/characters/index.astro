@@ -8,91 +8,42 @@ import '../../../styles/comics.css';
 const characters = (await getCollection('comicCharacters')).sort(
   (a, b) => a.data.order - b.data.order,
 );
-const comics = (await getCollection('comics')).sort((a, b) => a.data.order - b.data.order);
-const comicsByCharacter = (characterId: string) =>
-  comics.filter((comic) => comic.data.characters.includes(characterId));
 ---
 
-<Layout
-  title="Character Sheets - Low Effort Comics - Mars Labs"
-  description="Character sheets for the cast of Low Effort Comics: the Vibe-Summoner, the Imp, Klawdok Fabelius VI, Dypsekh the Unbound, Astralith V and the High Bishop of Anthropica."
->
-  <section class="lec-hero relative overflow-hidden border-b border-border/60">
-    <div class="lec-hero__dots" aria-hidden="true"></div>
-    <div class="relative mx-auto max-w-6xl px-6 pt-14 pb-12 sm:pt-18 sm:pb-14">
-      <div class="mb-6 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-        <a
-          href="/low-effort-comics"
-          class="inline-flex items-center gap-1.5 transition-colors hover:text-primary"
-        >
-          <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"></path></svg>
-          All comics
-        </a>
-        <span aria-hidden="true">·</span>
-        <span class="font-mono text-xs tracking-wider uppercase">Low Effort Comics</span>
-      </div>
-      <p class="eyebrow">The Cast · Reference sheets</p>
-      <h1 class="mt-4 font-display text-4xl leading-[0.95] font-bold tracking-tight text-balance sm:text-6xl">
-        Character <span class="text-primary">Sheets</span>
-      </h1>
-      <p class="mt-5 max-w-2xl text-lg text-pretty text-muted-foreground">
-        Turnarounds, expressions and reference details for the summoner, his demons and the people
-        who probably should not be summoning anything.
-      </p>
-    </div>
-  </section>
+<Layout title="Character Sheets - Low Effort Comics - Mars Labs">
+  <section class="mx-auto max-w-6xl px-6 py-12 sm:py-16">
+    <header class="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-border/60 pb-6">
+      <h1 class="font-display text-3xl font-bold tracking-tight sm:text-4xl">Character Sheets</h1>
+      <a
+        href="/low-effort-comics"
+        class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-primary"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"></path></svg>
+        All comics
+      </a>
+    </header>
 
-  <section class="mx-auto max-w-6xl px-6 py-14 sm:py-16">
-    <div class="grid gap-6 md:grid-cols-2">
+    <div class="grid gap-x-6 gap-y-10 md:grid-cols-2">
       {
-        characters.map((character) => {
-          const appearances = comicsByCharacter(character.id);
-          return (
-            <article
-              id={character.id}
-              class="lec-card card-glow scroll-mt-24 overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/50"
-            >
-              <div class="border-b border-border/60 bg-black/30">
-                <Image
-                  src={characterImage(character.id)}
-                  alt={character.data.alt}
-                  format="webp"
-                  widths={CHARACTER_WIDTHS}
-                  sizes="(min-width: 768px) 540px, 100vw"
-                  class="lec-card__img h-auto w-full"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div class="p-6">
-                <p class="font-mono text-xs tracking-wider text-primary uppercase">
-                  {character.data.role}
-                </p>
-                <h2 class="mt-2 font-display text-2xl font-bold tracking-tight">
-                  {character.data.name}
-                </h2>
-                <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  {character.data.summary}
-                </p>
-                {appearances.length > 0 && (
-                  <div class="mt-5 flex flex-wrap items-center gap-2">
-                    <span class="mr-1 font-mono text-xs tracking-wider text-muted-foreground uppercase">
-                      Appears in
-                    </span>
-                    {appearances.map((comic) => (
-                      <a
-                        href={`/low-effort-comics/${comic.id}/`}
-                        class="chip transition-colors hover:border-primary/60 hover:text-primary"
-                      >
-                        {comic.data.title}
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </article>
-          );
-        })
+        characters.map((character) => (
+          <article id={character.id} class="lec-card scroll-mt-24">
+            <div class="overflow-hidden rounded-xl border border-border bg-black/30">
+              <Image
+                src={characterImage(character.id)}
+                alt={character.data.alt}
+                format="webp"
+                widths={CHARACTER_WIDTHS}
+                sizes="(min-width: 768px) 540px, 100vw"
+                class="lec-card__img h-auto w-full"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <h2 class="mt-3 font-display text-lg font-bold tracking-tight sm:text-xl">
+              {character.data.name}
+            </h2>
+          </article>
+        ))
       }
     </div>
   </section>

@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import { COMIC_WIDTHS, comicImage, comicNumber } from '../../lib/comics';
+import { COMIC_WIDTHS, comicImage } from '../../lib/comics';
 import '../../styles/comics.css';
 
 export async function getStaticPaths() {
@@ -26,44 +26,25 @@ interface Props {
 
 const { comic, prev, next } = Astro.props;
 const image = comicImage(comic.id);
-const totalComics = (await getCollection('comics')).length;
-const characters = (await getCollection('comicCharacters')).sort(
-  (a, b) => a.data.order - b.data.order,
-);
-const cast = characters.filter((character) => comic.data.characters.includes(character.id));
-const featuredCharacterIds = new Set(cast.map((character) => character.id));
-const missingCharacters = comic.data.characters.filter((id) => !featuredCharacterIds.has(id));
 ---
 
-<Layout
-  title={`${comic.data.title} - Low Effort Comics - Mars Labs`}
-  description={comic.data.summary}
->
+<Layout title={`${comic.data.title} - Low Effort Comics - Mars Labs`}>
   <article class="mx-auto max-w-5xl px-6 py-12 sm:py-16">
-    <header>
-      <div class="mb-6 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-        <a
-          href="/low-effort-comics"
-          class="inline-flex items-center gap-1.5 transition-colors hover:text-primary"
-        >
-          <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"></path></svg>
-          All comics
-        </a>
-        <span aria-hidden="true">·</span>
-        <span class="font-mono text-xs tracking-wider uppercase">
-          No. {comicNumber(comic.data.order)} / {String(totalComics).padStart(2, '0')}
-        </span>
-      </div>
-
-      <h1 class="font-display text-3xl font-bold tracking-tight text-balance sm:text-5xl">
-        {comic.data.title}
-      </h1>
-      <p class="mt-4 max-w-3xl text-lg text-pretty text-muted-foreground">
-        {comic.data.summary}
-      </p>
+    <header class="mb-6">
+      <a
+        href="/low-effort-comics"
+        class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-primary"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"></path></svg>
+        All comics
+      </a>
     </header>
 
-    <figure class="mt-8">
+    <h1 class="font-display text-3xl font-bold tracking-tight text-balance sm:text-5xl">
+      {comic.data.title}
+    </h1>
+
+    <figure class="mt-6">
       <button
         id="comic-open"
         type="button"
@@ -86,33 +67,9 @@ const missingCharacters = comic.data.characters.filter((id) => !featuredCharacte
           Click to zoom
         </span>
       </button>
-      <figcaption class="mt-3 font-mono text-xs text-muted-foreground">
-        Click the strip to zoom. Use Esc to close.
-      </figcaption>
     </figure>
 
-    {
-      cast.length > 0 && (
-        <div class="mt-8 flex flex-wrap items-center gap-2">
-          <span class="mr-1 font-mono text-xs tracking-wider text-muted-foreground uppercase">
-            Featuring
-          </span>
-          {cast.map((character) => (
-            <a
-              href={`/low-effort-comics/characters/#${character.id}`}
-              class="chip chip--primary transition-colors hover:border-primary hover:bg-primary/10"
-            >
-              {character.data.name}
-            </a>
-          ))}
-          {missingCharacters.map((id) => (
-            <span class="chip">{id}</span>
-          ))}
-        </div>
-      )
-    }
-
-    <nav class="mt-12 grid gap-4 border-t border-border/60 pt-8 sm:grid-cols-2" aria-label="More comics">
+    <nav class="mt-10 grid gap-4 border-t border-border/60 pt-8 sm:grid-cols-2" aria-label="More comics">
       {
         prev ? (
           <a
@@ -120,7 +77,7 @@ const missingCharacters = comic.data.characters.filter((id) => !featuredCharacte
             class="group rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/50"
           >
             <span class="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-              ← Previous · No. {comicNumber(prev.data.order)}
+              ← Previous
             </span>
             <span class="mt-1.5 block font-display text-lg font-bold transition-colors group-hover:text-primary">
               {prev.data.title}
@@ -137,7 +94,7 @@ const missingCharacters = comic.data.characters.filter((id) => !featuredCharacte
             class="group rounded-2xl border border-border bg-card p-5 text-left transition-colors hover:border-primary/50 sm:text-right"
           >
             <span class="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-              Next · No. {comicNumber(next.data.order)} →
+              Next →
             </span>
             <span class="mt-1.5 block font-display text-lg font-bold transition-colors group-hover:text-primary">
               {next.data.title}
@@ -148,16 +105,6 @@ const missingCharacters = comic.data.characters.filter((id) => !featuredCharacte
         )
       }
     </nav>
-
-    <div class="mt-8">
-      <a
-        href="/low-effort-comics"
-        class="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary-soft"
-      >
-        <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"></path></svg>
-        Back to all comics
-      </a>
-    </div>
   </article>
 
   <dialog id="comic-zoom" class="lec-dialog" aria-label={`${comic.data.title} - full size`}>

@@ -122,5 +122,5 @@ Cycles are forbidden. The plan README answers "what can I do next?".
 
 | Plan | Goal | Repos | Status | Latest tag |
 | ---- | ---- | ----- | ------ | ---------- |
-| [low-effort-comics](./low-effort-comics/README.md) | Publish the AI-made Low Effort Comics section with optimized WebP masters, gallery, strip detail pages and character sheets | marslabs.dev | done | v0.5.0 |
+| [low-effort-comics](./low-effort-comics/README.md) | Publish the AI-made Low Effort Comics section with optimized WebP masters, gallery, strip detail pages and character sheets | marslabs.dev | done | v0.5.1 |
 | [site-observability](./site-observability/README.md) | Extend the site's self-measurement from build-time lab numbers to field traffic, RUM, edge cache and origin health, surfaced in the homelab Grafana | marslabs.dev, homelab | done | v0.4.0 |

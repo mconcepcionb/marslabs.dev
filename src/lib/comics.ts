@@ -31,8 +31,6 @@ export const characterImage = (id: string): ImageMetadata => {
   return image;
 };
 
-export const comicNumber = (order: number) => String(order).padStart(2, '0');
-
 // Anchos de las tiras (original 2172x724) para el srcset responsive.
 export const COMIC_WIDTHS = [640, 1280, 2172];
 
