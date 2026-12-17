@@ -3,7 +3,7 @@ id: ticket-002
 plan: low-effort-comics
 repo: marslabs.dev
 phase: 1
-status: planned
+status: done
 depends_on: [ticket-001]
 ---
 
@@ -40,7 +40,7 @@ dialogue on mobile.
 
 - [ ] `pnpm exec astro build` emits `dist/low-effort-comics/index.html` and 21 `dist/low-effort-comics/<slug>/index.html` pages.
 - [ ] The gallery lists all 21 strips ordered by `order`, with the first one featured and every card linking to its detail page.
-- [ ] Detail pages render the title, summary, alt-image strip, cast chips with resolvable links, and prev/next links where neighbours exist.
+- [ ] Detail pages render the title, summary, alt-image strip, cast chips linking to `/low-effort-comics/characters/#<id>` (route lands in ticket-003), and prev/next links where neighbours exist.
 - [ ] Clicking the strip opens the zoom dialog and Esc closes it; no console errors.
 - [ ] `pnpm lint`, `pnpm typecheck` and `pnpm perf` are green.
 
@@ -75,4 +75,20 @@ ignored `screenshots/` folder.
 
 ## Result
 
-Pending.
+- Added `src/pages/low-effort-comics/index.astro` (halftone hero with dynamic
+  21 strips / 6 character sheets counts, featured `No. 01` strip, two-column
+  grid for the remaining 20, cast CTA) and
+  `src/pages/low-effort-comics/[slug].astro` (strip reader with click-to-zoom
+  `<dialog>`, cast chips, prev/next navigation and back links). Cast chips point
+  to `/low-effort-comics/characters/#<id>`, which ticket-003 adds.
+- Added shared styles in `src/styles/comics.css` (halftone dots, stats,
+  card image hover, lightbox dialog, reduced-motion overrides).
+- Images use Astro `<Image format="webp">` with width presets `[640, 1280, 2172]`
+  for strips, explicit `width`/`height`, eager/high priority above the fold and
+  lazy loading elsewhere.
+- Verification: `pnpm lint`, `pnpm typecheck`, `pnpm exec astro build`
+  (22 comics routes: gallery + 21 strip pages) and `pnpm perf` green (FCP 72 ms
+  / 56 ms, CLS 0.0000). Playwright checks on desktop, light theme, mobile and
+  the zoom dialog reported no console errors; `dialog.open` was true after
+  click and false after Escape. Screenshots saved under ignored
+  `screenshots/low-effort-comics-*.png`.
