@@ -1,53 +1,168 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
-import Layout from '../../layouts/Layout.astro';
-import { COMIC_WIDTHS, comicImage } from '../../lib/comics';
-import '../../styles/comics.css';
+import ComicNav from '../../components/comics/ComicNav.astro';
+import ComicsLayout from '../../layouts/ComicsLayout.astro';
+import {
+  absoluteUrl,
+  COMIC_WIDTHS,
+  COMICS,
+  comicDateAttr,
+  comicImage,
+  comicNumber,
+  comicPath,
+  formatComicDate,
+  getCharacters,
+  getComics,
+  randomComicPath,
+  sortComicsNewest,
+} from '../../lib/comics';
 
-const comics = (await getCollection('comics')).sort((a, b) => a.data.order - b.data.order);
+const comics = await getComics();
+const newest = sortComicsNewest(comics);
+const characters = await getCharacters();
+
+const latest = newest[0];
+const first = comics[0];
+const latestIndex = comics.findIndex((comic) => comic.id === latest.id);
+const latestPrev = comics[latestIndex - 1];
+const latestNext = comics[latestIndex + 1];
+const recent = newest.filter((comic) => comic.id !== latest.id).slice(0, 3);
+
+const latestImage = comicImage(latest.id);
+const latestImageUrl = absoluteUrl(latestImage.src);
+
+const title = `${COMICS.series} — ${COMICS.publisher}`;
+const description = `${COMICS.tagline} ${COMICS.premise}`;
 ---
 
-<Layout title="Low Effort Comics - Mars Labs">
-  <section class="mx-auto max-w-6xl px-6 py-12 sm:py-16">
-    <header class="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-border/60 pb-6">
-      <h1 class="font-display text-3xl font-bold tracking-tight sm:text-4xl">Low Effort Comics</h1>
+<ComicsLayout
+  title={title}
+  description={description}
+  active="latest"
+  ogTitle={`${COMICS.series} — ${COMICS.tagline}`}
+  ogImage={latestImageUrl}
+  ogImageAlt={latest.data.alt}
+  ogImageWidth={latestImage.width}
+  ogImageHeight={latestImage.height}
+>
+  <section class="lec-container lec-masthead" aria-labelledby="series-title">
+    <div class="lec-masthead__copy">
+      <p class="lec-kicker">
+        <span>{COMICS.publisher}</span>
+        <span class="lec-kicker__sep" aria-hidden="true">✦</span>
+        <span>Series</span>
+      </p>
+      <h1 id="series-title" class="lec-masthead__title">{COMICS.series}</h1>
+      <p class="lec-masthead__tagline">{COMICS.tagline}</p>
+      <p class="lec-masthead__premise">{COMICS.premise}</p>
+      <p class="lec-colophon">{COMICS.aiNote}</p>
+    </div>
+
+    <nav class="lec-actions" aria-label="Start reading">
+      <a href={comicPath(first)} class="lec-action lec-action--primary">
+        Start reading
+        <span class="lec-action__meta">{comicNumber(first)}</span>
+      </a>
+      <a href={comicPath(latest)} class="lec-action">
+        Latest comic
+        <span class="lec-action__meta">{comicNumber(latest)}</span>
+      </a>
+      <a href={randomComicPath(latest.id)} class="lec-action">Random comic</a>
+      <a href="/low-effort-comics/archive/" class="lec-action">
+        Archive
+        <span class="lec-action__meta">{comics.length}</span>
+      </a>
+      <a href="/low-effort-comics/characters/" class="lec-action">
+        Characters
+        <span class="lec-action__meta">{characters.length}</span>
+      </a>
+    </nav>
+  </section>
+
+  <section class="lec-container lec-latest" aria-labelledby="latest-title">
+    <header class="lec-latest__head">
+      <div>
+        <p class="lec-kicker">
+          Latest comic <span class="lec-kicker__sep" aria-hidden="true">·</span>
+          {comicNumber(latest)}
+        </p>
+        <h2 id="latest-title" class="lec-latest__title">{latest.data.title}</h2>
+      </div>
+      <p class="lec-meta">
+        <time datetime={comicDateAttr(latest)}>{formatComicDate(latest.data.date)}</time>
+      </p>
+    </header>
+
+    <ComicNav
+      comic={latest}
+      first={first}
+      prev={latestPrev}
+      next={latestNext}
+      latest={latest}
+      position="top"
+    />
+
+    <figure class="lec-latest__figure">
       <a
-        href="/low-effort-comics/characters/"
-        class="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary-soft"
-      >Character sheets
-        <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
+        href={comicPath(latest)}
+        class="lec-comic-frame lec-comic-frame--link"
+        aria-label={`Open comic page for ${comicNumber(latest)} — ${latest.data.title}`}
+      >
+        <Image
+          src={latestImage}
+          alt={latest.data.alt}
+          format="webp"
+          widths={COMIC_WIDTHS}
+          sizes="(min-width: 1240px) 1180px, calc(100vw - 1.5rem)"
+          class="lec-comic-img"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </a>
+      <figcaption class="lec-latest__caption">
+        <span>{comicNumber(latest)} — {latest.data.title}</span>
+        <a href={comicPath(latest)} class="lec-text-link">Open comic page →</a>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="lec-container lec-recent" aria-labelledby="recent-title">
+    <header class="lec-section-head">
+      <h2 id="recent-title" class="lec-section-title">More strips</h2>
+      <a href="/low-effort-comics/archive/" class="lec-text-link">
+        Full archive ({comics.length}) →
       </a>
     </header>
 
-    <div class="grid gap-x-6 gap-y-10 md:grid-cols-2">
+    <div class="lec-recent__grid">
       {
-        comics.map((comic, index) => (
-          <article class="lec-card group">
-            <a
-              href={`/low-effort-comics/${comic.id}/`}
-              class="block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-            >
-              <div class="overflow-hidden rounded-xl border border-border bg-black/30 transition-colors group-hover:border-primary/50">
+        recent.map((comic) => (
+          <article class="lec-mini-card">
+            <a href={comicPath(comic)} class="lec-mini-card__link">
+              <span class="lec-mini-card__thumb">
                 <Image
                   src={comicImage(comic.id)}
                   alt={comic.data.alt}
                   format="webp"
                   widths={COMIC_WIDTHS}
-                  sizes="(min-width: 768px) 540px, 100vw"
-                  class="lec-card__img h-auto w-full"
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  fetchpriority={index === 0 ? 'high' : 'auto'}
+                  sizes="(min-width: 900px) 380px, (min-width: 560px) 45vw, calc(100vw - 1.5rem)"
+                  class="lec-mini-card__img"
+                  loading="lazy"
                   decoding="async"
                 />
-              </div>
-              <h2 class="mt-3 font-display text-lg font-bold tracking-tight transition-colors group-hover:text-primary sm:text-xl">
-                {comic.data.title}
-              </h2>
+              </span>
+              <span class="lec-mini-card__body">
+                <span class="lec-kicker">
+                  {comicNumber(comic)} <span aria-hidden="true">·</span>{' '}
+                  <time datetime={comicDateAttr(comic)}>{formatComicDate(comic.data.date)}</time>
+                </span>
+                <span class="lec-mini-card__title">{comic.data.title}</span>
+              </span>
             </a>
           </article>
         ))
       }
     </div>
   </section>
-</Layout>
+</ComicsLayout>

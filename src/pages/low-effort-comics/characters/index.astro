@@ -1,50 +1,116 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
-import Layout from '../../../layouts/Layout.astro';
-import { CHARACTER_WIDTHS, characterImage } from '../../../lib/comics';
-import '../../../styles/comics.css';
+import ComicsLayout from '../../../layouts/ComicsLayout.astro';
+import {
+  absoluteUrl,
+  CHARACTER_WIDTHS,
+  COMICS,
+  characterImage,
+  characterPath,
+  comicDateAttr,
+  comicNumber,
+  comicPath,
+  formatComicDate,
+  getCharacters,
+  getComics,
+} from '../../../lib/comics';
 
-const characters = (await getCollection('comicCharacters')).sort(
-  (a, b) => a.data.order - b.data.order,
-);
+const characters = await getCharacters();
+const comics = await getComics();
+const heroCharacter = characters[0];
+const heroImage = characterImage(heroCharacter.id);
+
+const title = `Characters — ${COMICS.series} | ${COMICS.publisher}`;
+const description = `Character model sheets and reference artwork for the cast of ${COMICS.series}, with links to the comics each character appears in.`;
 ---
 
-<Layout title="Character Sheets - Low Effort Comics - Mars Labs">
-  <section class="mx-auto max-w-6xl px-6 py-12 sm:py-16">
-    <header class="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-border/60 pb-6">
-      <h1 class="font-display text-3xl font-bold tracking-tight sm:text-4xl">Character Sheets</h1>
-      <a
-        href="/low-effort-comics"
-        class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-primary"
-      >
-        <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"></path></svg>
-        All comics
-      </a>
+<ComicsLayout
+  title={title}
+  description={description}
+  active="characters"
+  ogTitle={`Characters — ${COMICS.series}`}
+  ogImage={absoluteUrl(heroImage.src)}
+  ogImageAlt={heroCharacter.data.alt}
+  ogImageWidth={heroImage.width}
+  ogImageHeight={heroImage.height}
+>
+  <section class="lec-container lec-page">
+    <header class="lec-page__head">
+      <p class="lec-kicker">
+        {COMICS.series} <span class="lec-kicker__sep" aria-hidden="true">✦</span> Companion
+      </p>
+      <h1 class="lec-page__title">Characters</h1>
+      <p class="lec-page__lede">
+        Model sheets and reference artwork for the cast. Follow any character to the strips they
+        appear in.
+      </p>
     </header>
 
-    <div class="grid gap-x-6 gap-y-10 md:grid-cols-2">
+    <div class="lec-character-grid">
       {
-        characters.map((character) => (
-          <article id={character.id} class="lec-card scroll-mt-24">
-            <div class="overflow-hidden rounded-xl border border-border bg-black/30">
-              <Image
-                src={characterImage(character.id)}
-                alt={character.data.alt}
-                format="webp"
-                widths={CHARACTER_WIDTHS}
-                sizes="(min-width: 768px) 540px, 100vw"
-                class="lec-card__img h-auto w-full"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <h2 class="mt-3 font-display text-lg font-bold tracking-tight sm:text-xl">
-              {character.data.name}
-            </h2>
-          </article>
-        ))
+        characters.map((character, index) => {
+          const appearances = comics.filter((comic) =>
+            comic.data.characters.includes(character.id),
+          );
+          const count = appearances.length;
+
+          return (
+            <article id={character.id} class="lec-character-card">
+              <a
+                href={characterPath(character)}
+                class="lec-character-card__media"
+                aria-label={`Open reference sheet for ${character.data.name}`}
+              >
+                <Image
+                  src={characterImage(character.id)}
+                  alt={character.data.alt}
+                  format="webp"
+                  widths={CHARACTER_WIDTHS}
+                  sizes="(min-width: 1220px) 570px, (min-width: 768px) 47vw, calc(100vw - 2rem)"
+                  class="lec-character-card__img"
+                  loading={index < 2 ? 'eager' : 'lazy'}
+                  fetchpriority={index === 0 ? 'high' : 'auto'}
+                  decoding="async"
+                />
+              </a>
+
+              <div class="lec-character-card__body">
+                <p class="lec-kicker">Reference sheet</p>
+                <h2 class="lec-character-card__name">
+                  <a href={characterPath(character)}>{character.data.name}</a>
+                </h2>
+                <p class="lec-character-card__appearances">
+                  {count === 0
+                    ? 'No comic appearances catalogued yet.'
+                    : `Appears in ${count} ${count === 1 ? 'comic' : 'comics'}`}
+                </p>
+
+                {count > 0 && (
+                  <details class="lec-appearances">
+                    <summary>View comics ({count})</summary>
+                    <ol class="lec-appearances__list">
+                      {appearances.map((comic) => (
+                        <li>
+                          <a href={comicPath(comic)} class="lec-appearances__link">
+                            <span class="lec-kicker">{comicNumber(comic)}</span>
+                            <span class="lec-appearances__title">{comic.data.title}</span>
+                            <time
+                              class="lec-appearances__date"
+                              datetime={comicDateAttr(comic)}
+                            >
+                              {formatComicDate(comic.data.date)}
+                            </time>
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                )}
+              </div>
+            </article>
+          );
+        })
       }
     </div>
   </section>
-</Layout>
+</ComicsLayout>

@@ -1,0 +1,49 @@
+---
+interface Props {
+  active?: 'latest' | 'archive' | 'characters';
+}
+
+const { active } = Astro.props;
+
+const links = [
+  { key: 'latest', href: '/low-effort-comics/', label: 'Latest' },
+  { key: 'archive', href: '/low-effort-comics/archive/', label: 'Archive' },
+  { key: 'characters', href: '/low-effort-comics/characters/', label: 'Characters' },
+] as const;
+---
+
+<header class="lec-header">
+  <div class="lec-container lec-header__inner">
+    <a
+      href="/low-effort-comics/"
+      class="lec-wordmark"
+      aria-label="Low Effort Comics — The Vibe-Summoner home"
+    >
+      <svg class="lec-sigil" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2 14.2 9.8 22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2Z" fill="currentColor" />
+        <circle cx="12" cy="12" r="2.2" fill="var(--background)" />
+      </svg>
+      <span class="lec-wordmark__text">
+        <span class="lec-wordmark__publisher">Low Effort Comics</span>
+        <span class="lec-wordmark__series">The Vibe-Summoner</span>
+      </span>
+    </a>
+
+    <nav class="lec-section-nav" aria-label="Low Effort Comics">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            class="lec-section-nav__link"
+            aria-current={active === link.key ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <a href="/low-effort-comics/rss.xml" class="lec-section-nav__link lec-section-nav__rss">
+        RSS
+      </a>
+    </nav>
+  </div>
+</header>

@@ -2,6 +2,7 @@
 title: "Redacted by Demons"
 alt: "Three-panel comic: the Royal Inspector asks the Apprentice whether he has been sending royal secrets to the Nine Hells; he insists he has a demon remove all confidential information first; a red demon sits at a desk redacting a tall stack of top secret documents while the inspector glares."
 order: 39
+date: 2026-12-11
 characters: ["royal-inspector", "apprentice", "haikuron-vi"]
 source: "El demonio redacta secretos reales.png"
 ---

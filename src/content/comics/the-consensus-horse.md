@@ -2,6 +2,7 @@
 title: "The Consensus Horse"
 alt: "Three-panel comic: the High Bishop says their new demons were trained only on grimoires written by other demons; the Vibe-Summoner asks a small demon to conjure a horse; the demon produces a strange multi-headed, many-legged horse and says this is the consensus representation of a horse."
 order: 28
+date: 2026-11-30
 characters: ["high-bishop", "vibe-summoner", "imp"]
 source: "El caballo imposible del consenso demoníaco.png"
 ---

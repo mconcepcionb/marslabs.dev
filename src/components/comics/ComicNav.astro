@@ -1,0 +1,79 @@
+---
+import {
+  type Comic,
+  comicNumber,
+  comicPath,
+  formatComicDate,
+  randomComicPath,
+} from '../../lib/comics';
+
+interface Props {
+  comic: Comic;
+  first: Comic;
+  prev?: Comic;
+  next?: Comic;
+  latest: Comic;
+  position?: 'top' | 'bottom';
+}
+
+const { comic, first, prev, next, latest, position = 'top' } = Astro.props;
+
+const items = [
+  {
+    key: 'first',
+    label: 'First',
+    ariaLabel: `First comic: ${comicNumber(first)} — ${first.data.title}`,
+    href: comic.id === first.id ? undefined : comicPath(first),
+  },
+  {
+    key: 'prev',
+    label: 'Previous',
+    ariaLabel: prev
+      ? `Previous comic: ${comicNumber(prev)} — ${prev.data.title}`
+      : 'Previous comic (none)',
+    href: prev ? comicPath(prev) : undefined,
+  },
+  {
+    key: 'random',
+    label: 'Random',
+    ariaLabel: 'Random comic',
+    href: randomComicPath(comic.id),
+  },
+  {
+    key: 'next',
+    label: 'Next',
+    ariaLabel: next ? `Next comic: ${comicNumber(next)} — ${next.data.title}` : 'Next comic (none)',
+    href: next ? comicPath(next) : undefined,
+  },
+  {
+    key: 'latest',
+    label: 'Latest',
+    ariaLabel: `Latest comic: ${comicNumber(latest)} — ${latest.data.title} (${formatComicDate(latest.data.date)})`,
+    href: comic.id === latest.id ? undefined : comicPath(latest),
+  },
+];
+---
+
+<nav
+  class="lec-pager"
+  aria-label={position === 'bottom' ? 'Comic navigation, end of comic' : 'Comic navigation'}
+>
+  {
+    items.map((item) =>
+      item.href ? (
+        <a href={item.href} class="lec-pager__item" aria-label={item.ariaLabel}>
+          {item.label}
+        </a>
+      ) : (
+        <button
+          type="button"
+          class="lec-pager__item is-disabled"
+          disabled
+          aria-label={item.ariaLabel}
+        >
+          {item.label}
+        </button>
+      ),
+    )
+  }
+</nav>

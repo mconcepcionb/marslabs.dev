@@ -1,0 +1,61 @@
+---
+import SeriesHeader from '../components/comics/SeriesHeader.astro';
+import { COMICS } from '../lib/comics';
+import Layout from './Layout.astro';
+import '../styles/comics.css';
+
+interface Props {
+  title: string;
+  description: string;
+  active?: 'latest' | 'archive' | 'characters';
+  ogTitle?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  prevUrl?: string;
+  nextUrl?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  active,
+  ogTitle,
+  ogImage,
+  ogImageAlt,
+  ogImageWidth,
+  ogImageHeight,
+  ogType = 'website',
+  publishedTime,
+  prevUrl,
+  nextUrl,
+  noindex = false,
+} = Astro.props;
+---
+
+<Layout
+  title={title}
+  description={description}
+  lang="en"
+  ogTitle={ogTitle}
+  ogImage={ogImage}
+  ogImageAlt={ogImageAlt}
+  ogImageWidth={ogImageWidth}
+  ogImageHeight={ogImageHeight}
+  ogType={ogType}
+  ogSiteName={COMICS.publisher}
+  publishedTime={publishedTime}
+  feedUrl={COMICS.feedPath}
+  prevUrl={prevUrl}
+  nextUrl={nextUrl}
+  noindex={noindex}
+>
+  <div class="lec">
+    <SeriesHeader active={active} />
+    <slot />
+  </div>
+</Layout>

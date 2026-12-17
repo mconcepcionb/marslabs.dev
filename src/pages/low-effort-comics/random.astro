@@ -1,0 +1,35 @@
+---
+import { comicPath, getComics } from '../../lib/comics';
+
+const paths = (await getComics()).map((comic) => comicPath(comic));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, follow" />
+    <title>Random comic — The Vibe-Summoner</title>
+    <script is:inline define:vars={{ paths }}>
+      (() => {
+        const params = new URLSearchParams(window.location.search);
+        const exclude = params.get('not');
+        const pool = exclude
+          ? paths.filter((path) => path !== `/low-effort-comics/${exclude}/`)
+          : paths;
+        const target = pool[Math.floor(Math.random() * pool.length)];
+        window.location.replace(target || '/low-effort-comics/archive/');
+      })();
+    </script>
+    <noscript>
+      <meta http-equiv="refresh" content="0; url=/low-effort-comics/archive/" />
+    </noscript>
+  </head>
+  <body>
+    <p>
+      Taking you to a random comic…
+      <a href="/low-effort-comics/archive/">Browse the archive</a>.
+    </p>
+  </body>
+</html>

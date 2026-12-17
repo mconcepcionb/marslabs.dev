@@ -1,0 +1,120 @@
+---
+import { Image } from 'astro:assets';
+import ComicsLayout from '../../../layouts/ComicsLayout.astro';
+import {
+  absoluteUrl,
+  CHARACTER_WIDTHS,
+  COMICS,
+  characterImage,
+  comicDateAttr,
+  comicNumber,
+  comicPath,
+  formatComicDate,
+  getCharacters,
+  getComics,
+} from '../../../lib/comics';
+
+export async function getStaticPaths() {
+  const characters = await getCharacters();
+  const comics = await getComics();
+
+  return characters.map((character) => ({
+    params: { slug: character.id },
+    props: {
+      character,
+      appearances: comics.filter((comic) => comic.data.characters.includes(character.id)),
+    },
+  }));
+}
+
+interface Props {
+  character: Awaited<ReturnType<typeof getCharacters>>[number];
+  appearances: Awaited<ReturnType<typeof getComics>>;
+}
+
+const { character, appearances } = Astro.props;
+const firstComic = (await getComics())[0];
+const image = characterImage(character.id);
+const imageUrl = absoluteUrl(image.src);
+const count = appearances.length;
+
+const title = `${character.data.name} — ${COMICS.series} | ${COMICS.publisher}`;
+const description = `${character.data.alt} Appears in ${count} ${count === 1 ? 'comic' : 'comics'} of ${COMICS.series}.`;
+---
+
+<ComicsLayout
+  title={title}
+  description={description}
+  active="characters"
+  ogTitle={`${character.data.name} — ${COMICS.series}`}
+  ogImage={imageUrl}
+  ogImageAlt={character.data.alt}
+  ogImageWidth={image.width}
+  ogImageHeight={image.height}
+>
+  <article class="lec-container lec-character-page">
+    <p class="lec-kicker">
+      <a href="/low-effort-comics/characters/" class="lec-kicker__link">Characters</a>
+      <span class="lec-kicker__sep" aria-hidden="true">✦</span>
+      <span>{COMICS.series}</span>
+    </p>
+
+    <header class="lec-character-page__head">
+      <h1 class="lec-page__title">{character.data.name}</h1>
+      <p class="lec-meta">Reference sheet · {count} {count === 1 ? 'appearance' : 'appearances'}</p>
+    </header>
+
+    <figure class="lec-character-page__figure">
+      <div class="lec-character-frame">
+        <Image
+          src={image}
+          alt={character.data.alt}
+          format="webp"
+          widths={CHARACTER_WIDTHS}
+          sizes="(min-width: 1160px) 1100px, calc(100vw - 2rem)"
+          class="lec-character-page__img"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </div>
+      <figcaption class="lec-comic__caption">
+        <span class="lec-comic__caption-label">{character.data.name} — character reference</span>
+        <a href="/low-effort-comics/characters/" class="lec-text-link">All characters →</a>
+      </figcaption>
+    </figure>
+
+    <section class="lec-character-page__appearances" aria-labelledby="appearances-title">
+      <div class="lec-section-head">
+        <h2 id="appearances-title" class="lec-section-title">Appears in</h2>
+        <a href={comicPath(firstComic)} class="lec-text-link">Start reading →</a>
+      </div>
+
+      {
+        count > 0 ? (
+          <ol class="lec-appearance-list">
+            {appearances.map((comic) => (
+              <li>
+                <a href={comicPath(comic)} class="lec-appearance-row">
+                  <span class="lec-kicker">{comicNumber(comic)}</span>
+                  <span class="lec-appearance-row__title">{comic.data.title}</span>
+                  <time class="lec-appearance-row__date" datetime={comicDateAttr(comic)}>
+                    {formatComicDate(comic.data.date)}
+                  </time>
+                  <span class="lec-appearance-row__arrow" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="lec-page__lede">
+            No comic appearances are catalogued yet.{' '}
+            <a href="/low-effort-comics/archive/" class="lec-text-link">Browse the archive →</a>
+          </p>
+        )
+      }
+    </section>
+  </article>
+</ComicsLayout>

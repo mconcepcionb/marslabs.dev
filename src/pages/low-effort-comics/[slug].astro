@@ -1,126 +1,235 @@
 ---
 import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
-import { getCollection } from 'astro:content';
-import Layout from '../../layouts/Layout.astro';
-import { COMIC_WIDTHS, comicImage } from '../../lib/comics';
-import '../../styles/comics.css';
+import ComicNav from '../../components/comics/ComicNav.astro';
+import ComicsLayout from '../../layouts/ComicsLayout.astro';
+import {
+  absoluteUrl,
+  COMIC_WIDTHS,
+  COMICS,
+  characterPath,
+  comicDateAttr,
+  comicImage,
+  comicMetaDescription,
+  comicNumber,
+  comicPath,
+  formatComicDate,
+  getCharacters,
+  getComics,
+  sortComicsNewest,
+} from '../../lib/comics';
 
 export async function getStaticPaths() {
-  const comics = (await getCollection('comics')).sort((a, b) => a.data.order - b.data.order);
+  const comics = await getComics();
+  const newest = sortComicsNewest(comics);
+  const first = comics[0];
+  const latest = newest[0];
+
   return comics.map((comic, index) => ({
     params: { slug: comic.id },
     props: {
       comic,
+      first,
       prev: comics[index - 1],
       next: comics[index + 1],
+      latest,
     },
   }));
 }
 
 interface Props {
-  comic: CollectionEntry<'comics'>;
-  prev?: CollectionEntry<'comics'>;
-  next?: CollectionEntry<'comics'>;
+  comic: Awaited<ReturnType<typeof getComics>>[number];
+  first: Awaited<ReturnType<typeof getComics>>[number];
+  prev?: Awaited<ReturnType<typeof getComics>>[number];
+  next?: Awaited<ReturnType<typeof getComics>>[number];
+  latest: Awaited<ReturnType<typeof getComics>>[number];
 }
 
-const { comic, prev, next } = Astro.props;
+const { comic, first, prev, next, latest } = Astro.props;
 const image = comicImage(comic.id);
+const imageUrl = absoluteUrl(image.src);
+const canonical = absoluteUrl(comicPath(comic));
+
+const characters = await getCharacters();
+const cast = characters.filter((character) => comic.data.characters.includes(character.id));
+
+const title = `${comic.data.title} — ${COMICS.series} ${comicNumber(comic)} | ${COMICS.publisher}`;
+const ogTitle = `${comic.data.title} — ${COMICS.series} ${comicNumber(comic)}`;
+const description = comicMetaDescription(comic);
 ---
 
-<Layout title={`${comic.data.title} - Low Effort Comics - Mars Labs`}>
-  <article class="mx-auto max-w-5xl px-6 py-12 sm:py-16">
-    <header class="mb-6">
-      <a
-        href="/low-effort-comics"
-        class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-primary"
-      >
-        <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"></path></svg>
-        All comics
-      </a>
-    </header>
+<ComicsLayout
+  title={title}
+  description={description}
+  ogTitle={ogTitle}
+  ogImage={imageUrl}
+  ogImageAlt={comic.data.alt}
+  ogImageWidth={image.width}
+  ogImageHeight={image.height}
+  ogType="article"
+  publishedTime={comic.data.date.toISOString()}
+  prevUrl={prev ? absoluteUrl(comicPath(prev)) : undefined}
+  nextUrl={next ? absoluteUrl(comicPath(next)) : undefined}
+>
+  <article
+    class="lec-comic"
+    data-comic-nav
+    data-prev-url={prev ? comicPath(prev) : undefined}
+    data-next-url={next ? comicPath(next) : undefined}
+  >
+    <div class="lec-container lec-comic__container">
+      <header class="lec-comic__head">
+        <p class="lec-kicker">
+          <a href="/low-effort-comics/" class="lec-kicker__link">{COMICS.series}</a>
+          <span class="lec-kicker__sep" aria-hidden="true">✦</span>
+          <span>{comicNumber(comic)}</span>
+        </p>
 
-    <h1 class="font-display text-3xl font-bold tracking-tight text-balance sm:text-5xl">
-      {comic.data.title}
-    </h1>
+        <div class="lec-comic__title-row">
+          <h1 class="lec-comic__title">{comic.data.title}</h1>
+          <div class="lec-share" role="group" aria-label="Share this comic">
+            <button
+              id="share-native"
+              type="button"
+              class="lec-share__btn hidden"
+              data-share-title={ogTitle}
+              data-share-text={description}
+              data-share-url={canonical}
+            >
+              Share
+            </button>
+            <button
+              id="share-copy"
+              type="button"
+              class="lec-share__btn"
+              data-copy-url={canonical}
+            >
+              Copy link
+            </button>
+            <span id="share-status" class="lec-share__status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
 
-    <figure class="mt-6">
-      <button
-        id="comic-open"
-        type="button"
-        class="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-border bg-black/30 text-left transition-colors hover:border-primary/50 focus-visible:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        aria-label="Open full-size comic"
-      >
-        <Image
-          src={image}
-          alt={comic.data.alt}
-          format="webp"
-          widths={COMIC_WIDTHS}
-          sizes="(min-width: 1024px) 976px, 100vw"
-          class="h-auto w-full"
-          loading="eager"
-          fetchpriority="high"
-          decoding="async"
-        />
-        <span class="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/70 px-3 py-1.5 font-mono text-[0.6875rem] tracking-wider text-white uppercase opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-          <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="m10.5 10.5 3 3M7 5v4M5 7h4"></path></svg>
-          Click to zoom
-        </span>
-      </button>
-    </figure>
+        <p class="lec-meta">
+          <time datetime={comicDateAttr(comic)}>{formatComicDate(comic.data.date)}</time>
+        </p>
+      </header>
 
-    <nav class="mt-10 grid gap-4 border-t border-border/60 pt-8 sm:grid-cols-2" aria-label="More comics">
-      {
-        prev ? (
-          <a
-            href={`/low-effort-comics/${prev.id}/`}
-            class="group rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/50"
-          >
-            <span class="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-              ← Previous
-            </span>
-            <span class="mt-1.5 block font-display text-lg font-bold transition-colors group-hover:text-primary">
-              {prev.data.title}
-            </span>
+      <ComicNav
+        comic={comic}
+        first={first}
+        prev={prev}
+        next={next}
+        latest={latest}
+        position="top"
+      />
+
+      <figure class="lec-comic__figure">
+        <a
+          id="comic-open"
+          href={image.src}
+          target="_blank"
+          rel="noopener"
+          class="lec-comic-frame lec-comic-frame--link"
+          aria-label={`Open ${comicNumber(comic)} — ${comic.data.title} at full resolution`}
+        >
+          <Image
+            src={image}
+            alt={comic.data.alt}
+            format="webp"
+            widths={COMIC_WIDTHS}
+            sizes="(min-width: 1280px) 1220px, calc(100vw - 1.25rem)"
+            class="lec-comic-img"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </a>
+        <figcaption class="lec-comic__caption">
+          <span class="lec-comic__caption-label">
+            {comicNumber(comic)} — {comic.data.title}
+          </span>
+          <a href={image.src} target="_blank" rel="noopener" class="lec-text-link">
+            View full resolution ↗
           </a>
-        ) : (
-          <div />
+        </figcaption>
+      </figure>
+
+      <ComicNav
+        comic={comic}
+        first={first}
+        prev={prev}
+        next={next}
+        latest={latest}
+        position="bottom"
+      />
+
+      <p class="lec-keyboard-hint" aria-hidden="true">
+        Keyboard: <kbd>←</kbd> previous <kbd>→</kbd> next
+      </p>
+
+      {
+        (comic.data.transcript || cast.length > 0) && (
+          <div class="lec-comic__notes">
+            {comic.data.transcript && (
+              <details class="lec-details">
+                <summary>Dialogue transcript</summary>
+                <div class="lec-details__body lec-transcript">{comic.data.transcript}</div>
+              </details>
+            )}
+
+            {cast.length > 0 && (
+              <section class="lec-cast" aria-labelledby="cast-title">
+                <h2 id="cast-title" class="lec-section-title">
+                  Cast
+                </h2>
+                <ul class="lec-cast__list">
+                  {cast.map((character) => (
+                    <li>
+                      <a href={characterPath(character)} class="lec-cast__link">
+                        {character.data.name}
+                        <span aria-hidden="true">→</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
         )
       }
-      {
-        next ? (
-          <a
-            href={`/low-effort-comics/${next.id}/`}
-            class="group rounded-2xl border border-border bg-card p-5 text-left transition-colors hover:border-primary/50 sm:text-right"
-          >
-            <span class="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-              Next →
-            </span>
-            <span class="mt-1.5 block font-display text-lg font-bold transition-colors group-hover:text-primary">
-              {next.data.title}
-            </span>
-          </a>
-        ) : (
-          <div />
-        )
-      }
-    </nav>
+    </div>
   </article>
 
-  <dialog id="comic-zoom" class="lec-dialog" aria-label={`${comic.data.title} - full size`}>
-    <div class="lec-zoom-scroll">
-      <img src={image.src} width={image.width} height={image.height} alt={comic.data.alt} />
+  <dialog id="comic-zoom" class="lec-dialog" aria-labelledby="zoom-title">
+    <div class="lec-dialog__bar">
+      <p id="zoom-title" class="lec-dialog__title">{ogTitle}</p>
+      <div class="lec-dialog__actions">
+        <a href={image.src} target="_blank" rel="noopener" class="lec-dialog__link">
+          Open original ↗
+        </a>
+        <button id="comic-zoom-close" type="button" class="lec-dialog__close" aria-label="Close zoom">
+          ✕
+        </button>
+      </div>
     </div>
-    <button id="comic-zoom-close" type="button" class="lec-dialog__close" aria-label="Close zoom">
-      ✕
-    </button>
+    <div class="lec-zoom-scroll">
+      <p class="lec-zoom-loading" aria-hidden="true">Loading full resolution…</p>
+      <img
+        src={image.src}
+        width={image.width}
+        height={image.height}
+        alt={comic.data.alt}
+        decoding="async"
+      />
+    </div>
   </dialog>
-</Layout>
+</ComicsLayout>
 
 <script>
   const root = document.documentElement;
+  const article = document.querySelector<HTMLElement>('[data-comic-nav]');
   const dialog = document.querySelector<HTMLDialogElement>('#comic-zoom');
-  const openButton = document.querySelector<HTMLButtonElement>('#comic-open');
+  const openLink = document.querySelector<HTMLAnchorElement>('#comic-open');
   const closeButton = document.querySelector<HTMLButtonElement>('#comic-zoom-close');
 
   const openZoom = () => {
@@ -134,7 +243,14 @@ const image = comicImage(comic.id);
     dialog.close();
   };
 
-  openButton?.addEventListener('click', openZoom);
+  // Progressive enhancement: without JS the link opens the full-resolution image.
+  openLink?.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    openZoom();
+  });
   closeButton?.addEventListener('click', closeZoom);
   dialog?.addEventListener('click', (event) => {
     if (event.target === dialog) closeZoom();
@@ -142,4 +258,83 @@ const image = comicImage(comic.id);
   dialog?.addEventListener('close', () => {
     root.classList.remove('lec-zoom-open');
   });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
+    if (dialog?.open) return;
+    const target = event.target as HTMLElement | null;
+    if (
+      target &&
+      (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable)
+    ) {
+      return;
+    }
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const url =
+      event.key === 'ArrowLeft' ? article?.dataset.prevUrl : article?.dataset.nextUrl;
+    if (!url) return;
+    event.preventDefault();
+    window.location.assign(url);
+  });
+
+  const copyButton = document.querySelector<HTMLButtonElement>('#share-copy');
+  const nativeButton = document.querySelector<HTMLButtonElement>('#share-native');
+  const status = document.querySelector<HTMLElement>('#share-status');
+  let statusTimer: number | undefined;
+
+  const announce = (message: string) => {
+    if (!status) return;
+    status.textContent = message;
+    window.clearTimeout(statusTimer);
+    statusTimer = window.setTimeout(() => {
+      if (status) status.textContent = '';
+    }, 3000);
+  };
+
+  const copyText = async (text: string): Promise<boolean> => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch {}
+      area.remove();
+      return ok;
+    }
+  };
+
+  if (copyButton) {
+    copyButton.addEventListener('click', async () => {
+      const ok = await copyText(copyButton.dataset.copyUrl ?? window.location.href);
+      announce(ok ? 'Link copied' : 'Copy failed — copy the address bar URL.');
+    });
+  }
+
+  if (nativeButton && typeof navigator.share === 'function') {
+    nativeButton.classList.remove('hidden');
+    nativeButton.addEventListener('click', async () => {
+      try {
+        await navigator.share({
+          title: nativeButton.dataset.shareTitle,
+          text: nativeButton.dataset.shareText,
+          url: nativeButton.dataset.shareUrl ?? window.location.href,
+        });
+      } catch (error) {
+        if ((error as DOMException)?.name !== 'AbortError') {
+          announce('Share unavailable — use Copy link.');
+        }
+      }
+    });
+  }
 </script>

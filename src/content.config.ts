@@ -54,8 +54,10 @@ const comics = defineCollection({
     title: z.string(),
     alt: z.string(),
     order: z.number(),
+    date: z.coerce.date(),
     characters: z.array(z.string()).default([]),
     source: z.string(),
+    transcript: z.string().optional(),
   }),
 });
 

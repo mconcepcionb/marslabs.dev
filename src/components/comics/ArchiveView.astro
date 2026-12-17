@@ -1,0 +1,114 @@
+---
+import { Image } from 'astro:assets';
+import ComicsLayout from '../../layouts/ComicsLayout.astro';
+import {
+  absoluteUrl,
+  COMIC_WIDTHS,
+  COMICS,
+  comicDateAttr,
+  comicImage,
+  comicNumber,
+  comicPath,
+  formatComicDate,
+  getComics,
+  sortComicsNewest,
+} from '../../lib/comics';
+
+interface Props {
+  order: 'newest' | 'oldest';
+}
+
+const { order } = Astro.props;
+
+const comics = await getComics();
+const newest = sortComicsNewest(comics);
+const latest = newest[0];
+const items = order === 'newest' ? newest : comics;
+const latestImage = comicImage(latest.id);
+
+const title =
+  order === 'newest'
+    ? `Archive — ${COMICS.series} | ${COMICS.publisher}`
+    : `Archive, oldest first — ${COMICS.series} | ${COMICS.publisher}`;
+
+const description = `Browse all ${comics.length} strips of ${COMICS.series}, ${order === 'newest' ? 'newest first' : 'oldest first'}, with titles, comic numbers and publication dates.`;
+---
+
+<ComicsLayout
+  title={title}
+  description={description}
+  active="archive"
+  ogTitle={`${COMICS.series} — Archive`}
+  ogImage={absoluteUrl(latestImage.src)}
+  ogImageAlt={latest.data.alt}
+  ogImageWidth={latestImage.width}
+  ogImageHeight={latestImage.height}
+>
+  <section class="lec-container lec-page">
+    <header class="lec-page__head">
+      <p class="lec-kicker">
+        {COMICS.series} <span class="lec-kicker__sep" aria-hidden="true">✦</span> Archive
+      </p>
+      <h1 class="lec-page__title">Archive</h1>
+      <p class="lec-page__lede">
+        All {comics.length} strips, {order === 'newest' ? 'newest first' : 'oldest first'}.
+      </p>
+    </header>
+
+    <div class="lec-archive__toolbar">
+      <nav class="lec-order-switch" aria-label="Archive order">
+        <a
+          href="/low-effort-comics/archive/"
+          class="lec-order-switch__item"
+          aria-current={order === 'newest' ? 'page' : undefined}
+        >
+          Newest first
+        </a>
+        <a
+          href="/low-effort-comics/archive/oldest/"
+          class="lec-order-switch__item"
+          aria-current={order === 'oldest' ? 'page' : undefined}
+        >
+          Oldest first
+        </a>
+      </nav>
+      <a href={COMICS.feedPath} class="lec-text-link">Subscribe via RSS →</a>
+    </div>
+
+    <div class="lec-archive__grid">
+      {
+        items.map((comic, index) => (
+          <article
+            class:list={['lec-archive-card', comic.id === latest.id && 'is-latest']}
+          >
+            <a href={comicPath(comic)} class="lec-archive-card__link">
+              <span class="lec-archive-card__thumb">
+                <Image
+                  src={comicImage(comic.id)}
+                  alt={comic.data.alt}
+                  format="webp"
+                  widths={COMIC_WIDTHS}
+                  sizes="(min-width: 1100px) 350px, (min-width: 720px) 32vw, (min-width: 480px) 45vw, calc(100vw - 2rem)"
+                  class="lec-archive-card__img"
+                  loading={index < 4 ? 'eager' : 'lazy'}
+                  fetchpriority={index === 0 ? 'high' : 'auto'}
+                  decoding="async"
+                />
+              </span>
+              <span class="lec-archive-card__body">
+                <span class="lec-archive-card__meta">
+                  <span class="lec-kicker">{comicNumber(comic)}</span>
+                  {comic.id === latest.id && <span class="lec-badge">Latest</span>}
+                </span>
+                <span class="lec-archive-card__title">{comic.data.title}</span>
+                <time class="lec-archive-card__date" datetime={comicDateAttr(comic)}>
+                  {formatComicDate(comic.data.date)}
+                </time>
+              </span>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</ComicsLayout>
