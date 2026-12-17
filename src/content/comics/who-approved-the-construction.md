@@ -1,0 +1,7 @@
+---
+title: "Who Approved the Construction?"
+alt: "Three-panel comic: the Royal Inspector asks the Vibe-Summoner who designed the ruined dungeon and he answers that a demon did; she asks who approved the construction; she shows him the approval parchment and he sheepishly says ah."
+order: 36
+characters: ["royal-inspector", "vibe-summoner"]
+source: "Inspección real de una mazmorra caída-1.png"
+---
