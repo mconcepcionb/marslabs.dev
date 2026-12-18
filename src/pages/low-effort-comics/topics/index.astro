@@ -1,11 +1,10 @@
 ---
 import ComicsLayout from '../../../layouts/ComicsLayout.astro';
-import { absoluteUrl, COMICS, comicImage, getComicsByReadingOrder } from '../../../lib/comics';
+import { topicIconSrc } from '../../../lib/comic-art';
+import { COMICS, getComicsByReadingOrder } from '../../../lib/comics';
 import { getTopics, topicPath } from '../../../lib/editorial';
 
 const [comics, topics] = await Promise.all([getComicsByReadingOrder(), getTopics()]);
-const hero = comics[0];
-const heroImage = comicImage(hero.id);
 
 const counts = new Map(
   topics.map((topic) => [
@@ -23,10 +22,6 @@ const description = `Browse ${COMICS.series} strips by topic: model behavior, ec
   description={description}
   active="topics"
   ogTitle={`Topics — ${COMICS.series}`}
-  ogImage={absoluteUrl(heroImage.src)}
-  ogImageAlt={hero.data.alt}
-  ogImageWidth={heroImage.width}
-  ogImageHeight={heroImage.height}
 >
   <section class="lec-container lec-page">
     <header class="lec-page__head">
@@ -41,18 +36,29 @@ const description = `Browse ${COMICS.series} strips by topic: model behavior, ec
 
     <div class="lec-topic-grid">
       {
-        topics.map((topic) => {
+        topics.map((topic, index) => {
           const count = counts.get(topic.id) ?? 0;
           return (
             <article class="lec-topic-card">
-              <p class="lec-kicker">Topic</p>
-              <h2 class="lec-topic-card__name">
-                <a href={topicPath(topic)}>{topic.data.name}</a>
-              </h2>
-              <p class="lec-topic-card__description">{topic.data.description}</p>
-              <p class="lec-topic-card__meta">
-                {count} {count === 1 ? 'strip' : 'strips'}
-              </p>
+              <img
+                class="lec-topic-card__icon"
+                src={topicIconSrc(topic.id)}
+                alt=""
+                width="384"
+                height="384"
+                loading={index < 2 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+              <div class="lec-topic-card__body">
+                <p class="lec-kicker">Topic</p>
+                <h2 class="lec-topic-card__name">
+                  <a href={topicPath(topic)}>{topic.data.name}</a>
+                </h2>
+                <p class="lec-topic-card__description">{topic.data.description}</p>
+                <p class="lec-topic-card__meta">
+                  {count} {count === 1 ? 'strip' : 'strips'}
+                </p>
+              </div>
             </article>
           );
         })

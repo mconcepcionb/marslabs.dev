@@ -1,4 +1,6 @@
 ---
+import { BRAND_ART } from '../../lib/comic-art';
+
 interface Props {
   active?: 'latest' | 'archive' | 'characters' | 'topics' | 'arcs';
 }
@@ -21,14 +23,23 @@ const links = [
       class="lec-wordmark"
       aria-label="Low Effort Comics — The Vibe-Summoner home"
     >
-      <svg class="lec-sigil" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 2 14.2 9.8 22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2Z" fill="currentColor" />
-        <circle cx="12" cy="12" r="2.2" fill="var(--background)" />
-      </svg>
-      <span class="lec-wordmark__text">
-        <span class="lec-wordmark__publisher">Low Effort Comics</span>
-        <span class="lec-wordmark__series">The Vibe-Summoner</span>
-      </span>
+      <img
+        class="lec-wordmark__logo lec-ink-ivory"
+        src={BRAND_ART.publisher.ivory}
+        alt=""
+        width={BRAND_ART.publisher.width}
+        height={BRAND_ART.publisher.height}
+        decoding="async"
+      />
+      <img
+        class="lec-wordmark__logo lec-ink-black"
+        src={BRAND_ART.publisher.black}
+        alt=""
+        width={BRAND_ART.publisher.width}
+        height={BRAND_ART.publisher.height}
+        decoding="async"
+      />
+      <span class="lec-wordmark__series">The Vibe-Summoner</span>
     </a>
 
     <nav class="lec-section-nav" aria-label="Low Effort Comics">

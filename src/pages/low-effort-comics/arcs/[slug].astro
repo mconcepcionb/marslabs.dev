@@ -1,15 +1,8 @@
 ---
-import { Image } from 'astro:assets';
 import ComicList from '../../../components/comics/ComicList.astro';
 import ComicsLayout from '../../../layouts/ComicsLayout.astro';
-import {
-  absoluteUrl,
-  COMIC_WIDTHS,
-  COMICS,
-  comicImage,
-  comicNumber,
-  comicPath,
-} from '../../../lib/comics';
+import { arcCoverAlt, arcCoverSrc, arcCoverSrcSet } from '../../../lib/comic-art';
+import { absoluteUrl, COMICS, comicNumber, comicPath } from '../../../lib/comics';
 import { getArcs, type ResolvedArc } from '../../../lib/editorial';
 
 export async function getStaticPaths() {
@@ -23,7 +16,7 @@ interface Props {
 
 const { arc } = Astro.props;
 const cover = arc.strips[0];
-const image = comicImage(cover.id);
+const coverAlt = arcCoverAlt(arc.id, `Cover illustration for ${arc.data.title}`);
 
 const title = `${arc.data.title} — ${COMICS.series} Arc | ${COMICS.publisher}`;
 const description = `${arc.data.description} ${arc.strips.length} strips.`;
@@ -34,10 +27,11 @@ const description = `${arc.data.description} ${arc.strips.length} strips.`;
   description={description}
   active="arcs"
   ogTitle={`${arc.data.title} — ${COMICS.series}`}
-  ogImage={absoluteUrl(image.src)}
-  ogImageAlt={cover.data.alt}
-  ogImageWidth={image.width}
-  ogImageHeight={image.height}
+  ogImage={absoluteUrl(arcCoverSrc(arc.id, 1440))}
+  ogImageAlt={coverAlt}
+  ogImageWidth={1440}
+  ogImageHeight={810}
+  ogImageType="image/webp"
 >
   <article class="lec-container lec-page lec-arc-page">
     <header class="lec-page__head">
@@ -62,16 +56,17 @@ const description = `${arc.data.description} ${arc.strips.length} strips.`;
     <figure class="lec-arc-page__cover">
       <a
         href={comicPath(cover)}
-        class="lec-comic-frame lec-arc-cover-link"
+        class="lec-arc-cover"
         aria-label={`Start ${arc.data.title} with ${comicNumber(cover)} — ${cover.data.title}`}
       >
-        <Image
-          src={image}
-          alt={cover.data.alt}
-          format="webp"
-          widths={COMIC_WIDTHS}
+        <img
+          src={arcCoverSrc(arc.id, 1440)}
+          srcset={arcCoverSrcSet(arc.id)}
           sizes="(min-width: 1240px) 1180px, calc(100vw - 2rem)"
-          class="lec-comic-img"
+          alt={coverAlt}
+          width="1440"
+          height="810"
+          class="lec-arc-page__cover-img"
           loading="eager"
           fetchpriority="high"
           decoding="async"

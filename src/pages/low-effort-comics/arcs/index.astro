@@ -1,13 +1,10 @@
 ---
-import { Image } from 'astro:assets';
 import ComicsLayout from '../../../layouts/ComicsLayout.astro';
-import { absoluteUrl, COMIC_WIDTHS, COMICS, comicImage, comicNumber } from '../../../lib/comics';
+import { arcCoverAlt, arcCoverSrc, arcCoverSrcSet } from '../../../lib/comic-art';
+import { COMICS, comicNumber } from '../../../lib/comics';
 import { arcPath, getArcs } from '../../../lib/editorial';
 
 const arcs = await getArcs();
-const firstArc = arcs[0];
-const hero = firstArc.strips[0];
-const heroImage = comicImage(hero.id);
 
 const title = `Arcs — ${COMICS.series} | ${COMICS.publisher}`;
 const description = `Curated narrative arcs from ${COMICS.series}. Each arc groups related strips in its own order and can be read on its own, alongside the series reading order.`;
@@ -18,10 +15,6 @@ const description = `Curated narrative arcs from ${COMICS.series}. Each arc grou
   description={description}
   active="arcs"
   ogTitle={`Arcs — ${COMICS.series}`}
-  ogImage={absoluteUrl(heroImage.src)}
-  ogImageAlt={hero.data.alt}
-  ogImageWidth={heroImage.width}
-  ogImageHeight={heroImage.height}
 >
   <section class="lec-container lec-page">
     <header class="lec-page__head">
@@ -39,7 +32,6 @@ const description = `Curated narrative arcs from ${COMICS.series}. Each arc grou
       {
         arcs.map((arc, index) => {
           const cover = arc.strips[0];
-          const image = comicImage(cover.id);
           return (
             <article class="lec-arc-card">
               <a
@@ -47,12 +39,13 @@ const description = `Curated narrative arcs from ${COMICS.series}. Each arc grou
                 class="lec-arc-card__media"
                 aria-label={`Open arc: ${arc.data.title}`}
               >
-                <Image
-                  src={image}
-                  alt={cover.data.alt}
-                  format="webp"
-                  widths={COMIC_WIDTHS}
+                <img
+                  src={arcCoverSrc(arc.id, 720)}
+                  srcset={arcCoverSrcSet(arc.id)}
                   sizes="(min-width: 1220px) 570px, (min-width: 760px) 47vw, calc(100vw - 2rem)"
+                  alt={arcCoverAlt(arc.id, `Cover illustration for ${arc.data.title}`)}
+                  width="720"
+                  height="405"
                   class="lec-arc-card__img"
                   loading={index < 2 ? 'eager' : 'lazy'}
                   fetchpriority={index === 0 ? 'high' : 'auto'}

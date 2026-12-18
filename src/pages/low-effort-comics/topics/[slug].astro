@@ -1,7 +1,8 @@
 ---
 import ComicList from '../../../components/comics/ComicList.astro';
 import ComicsLayout from '../../../layouts/ComicsLayout.astro';
-import { absoluteUrl, COMICS, type Comic, comicImage } from '../../../lib/comics';
+import { topicIconSrc } from '../../../lib/comic-art';
+import { COMICS, type Comic } from '../../../lib/comics';
 import { getEditorialData, type Topic } from '../../../lib/editorial';
 
 export async function getStaticPaths() {
@@ -22,9 +23,7 @@ interface Props {
 }
 
 const { topic, comics } = Astro.props;
-const hero = comics[0];
-if (!hero) throw new Error(`Topic "${topic.id}" has no comics.`);
-const heroImage = comicImage(hero.id);
+if (!comics[0]) throw new Error(`Topic "${topic.id}" has no comics.`);
 
 const title = `${topic.data.name} — ${COMICS.series} | ${COMICS.publisher}`;
 const description = `${topic.data.description} ${comics.length} ${comics.length === 1 ? 'strip' : 'strips'} of ${COMICS.series} in reading order.`;
@@ -35,23 +34,29 @@ const description = `${topic.data.description} ${comics.length} ${comics.length 
   description={description}
   active="topics"
   ogTitle={`${topic.data.name} — ${COMICS.series}`}
-  ogImage={absoluteUrl(heroImage.src)}
-  ogImageAlt={hero.data.alt}
-  ogImageWidth={heroImage.width}
-  ogImageHeight={heroImage.height}
 >
   <section class="lec-container lec-page">
-    <header class="lec-page__head">
-      <p class="lec-kicker">
-        <a href="/low-effort-comics/topics/" class="lec-kicker__link">Topics</a>
-        <span class="lec-kicker__sep" aria-hidden="true">✦</span>
-        <span>{COMICS.series}</span>
-      </p>
-      <h1 class="lec-page__title">{topic.data.name}</h1>
-      <p class="lec-page__lede">{topic.data.description}</p>
-      <p class="lec-page__meta">
-        {comics.length} {comics.length === 1 ? 'strip' : 'strips'} · in reading order
-      </p>
+    <header class="lec-page__head lec-topic-head">
+      <img
+        class="lec-topic-head__icon"
+        src={topicIconSrc(topic.id)}
+        alt=""
+        width="384"
+        height="384"
+        decoding="async"
+      />
+      <div class="lec-topic-head__body">
+        <p class="lec-kicker">
+          <a href="/low-effort-comics/topics/" class="lec-kicker__link">Topics</a>
+          <span class="lec-kicker__sep" aria-hidden="true">✦</span>
+          <span>{COMICS.series}</span>
+        </p>
+        <h1 class="lec-page__title">{topic.data.name}</h1>
+        <p class="lec-page__lede">{topic.data.description}</p>
+        <p class="lec-page__meta">
+          {comics.length} {comics.length === 1 ? 'strip' : 'strips'} · in reading order
+        </p>
+      </div>
     </header>
 
     <ComicList comics={comics} />

@@ -1,6 +1,7 @@
 ---
 import SeriesHeader from '../components/comics/SeriesHeader.astro';
-import { COMICS } from '../lib/comics';
+import { COMIC_FAVICONS, SOCIAL_OG } from '../lib/comic-art';
+import { absoluteUrl, COMICS } from '../lib/comics';
 import Layout from './Layout.astro';
 import '../styles/comics.css';
 
@@ -37,6 +38,12 @@ const {
   nextUrl,
   noindex = false,
 } = Astro.props;
+
+const resolvedOgImage = ogImage ?? absoluteUrl(SOCIAL_OG.path);
+const resolvedOgImageAlt = ogImage ? ogImageAlt : SOCIAL_OG.alt;
+const resolvedOgImageWidth = ogImage ? ogImageWidth : SOCIAL_OG.width;
+const resolvedOgImageHeight = ogImage ? ogImageHeight : SOCIAL_OG.height;
+const resolvedOgImageType = ogImage ? ogImageType : SOCIAL_OG.type;
 ---
 
 <Layout
@@ -44,11 +51,11 @@ const {
   description={description}
   lang="en"
   ogTitle={ogTitle}
-  ogImage={ogImage}
-  ogImageAlt={ogImageAlt}
-  ogImageWidth={ogImageWidth}
-  ogImageHeight={ogImageHeight}
-  ogImageType={ogImageType}
+  ogImage={resolvedOgImage}
+  ogImageAlt={resolvedOgImageAlt}
+  ogImageWidth={resolvedOgImageWidth}
+  ogImageHeight={resolvedOgImageHeight}
+  ogImageType={resolvedOgImageType}
   ogType={ogType}
   ogSiteName={COMICS.publisher}
   publishedTime={publishedTime}
@@ -56,6 +63,10 @@ const {
   prevUrl={prevUrl}
   nextUrl={nextUrl}
   noindex={noindex}
+  faviconIco={COMIC_FAVICONS.ico}
+  faviconPng16={COMIC_FAVICONS.png16}
+  faviconPng32={COMIC_FAVICONS.png32}
+  appleTouchIcon={COMIC_FAVICONS.appleTouch}
 >
   <div class="lec">
     <SeriesHeader active={active} />

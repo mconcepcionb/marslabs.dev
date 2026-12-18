@@ -20,6 +20,10 @@ interface Props {
   noindex?: boolean;
   prevUrl?: string;
   nextUrl?: string;
+  faviconIco?: string;
+  faviconPng16?: string;
+  faviconPng32?: string;
+  appleTouchIcon?: string;
 }
 const {
   title = SITE_TITLE,
@@ -38,6 +42,10 @@ const {
   noindex = false,
   prevUrl,
   nextUrl,
+  faviconIco,
+  faviconPng16,
+  faviconPng32,
+  appleTouchIcon,
 } = Astro.props;
 
 const nav = [
@@ -91,7 +99,22 @@ const chromeLang = lang === 'es' ? undefined : 'es';
     <meta name="twitter:description" content={description} />
     {ogImage && <meta name="twitter:image" content={ogImage} />}
     {ogImage && ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt} />}
-    <link rel="icon" type="image/svg+xml" href="/brand/marslabs-icon.svg" />
+    {
+      faviconIco || faviconPng16 || faviconPng32 ? (
+        <>
+          {faviconIco && <link rel="icon" href={faviconIco} sizes="any" />}
+          {faviconPng32 && (
+            <link rel="icon" type="image/png" sizes="32x32" href={faviconPng32} />
+          )}
+          {faviconPng16 && (
+            <link rel="icon" type="image/png" sizes="16x16" href={faviconPng16} />
+          )}
+        </>
+      ) : (
+        <link rel="icon" type="image/svg+xml" href="/brand/marslabs-icon.svg" />
+      )
+    }
+    {appleTouchIcon && <link rel="apple-touch-icon" sizes="180x180" href={appleTouchIcon} />}
     <link rel="preload" href={spaceGroteskUrl} as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
     <script is:inline>

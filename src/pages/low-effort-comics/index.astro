@@ -4,6 +4,7 @@ import ComicNav from '../../components/comics/ComicNav.astro';
 import ShareControls from '../../components/comics/ShareControls.astro';
 import { ABOUT_TEXT, SELECTED_STRIP_IDS } from '../../data/low-effort-comics';
 import ComicsLayout from '../../layouts/ComicsLayout.astro';
+import { BRAND_ART, HOME_HERO } from '../../lib/comic-art';
 import {
   absoluteUrl,
   COMIC_WIDTHS,
@@ -17,7 +18,6 @@ import {
   getCharacters,
   getComicsByReadingOrder,
   getComicsNewest,
-  ogImagePath,
   randomComicPath,
 } from '../../lib/comics';
 
@@ -40,7 +40,6 @@ const selected = SELECTED_STRIP_IDS.map((id) => {
 });
 
 const latestImage = comicImage(latest.id);
-const latestOgImage = absoluteUrl(ogImagePath(latest.id));
 const latestCanonical = absoluteUrl(comicPath(latest));
 const latestShareTitle = `${latest.data.title} — ${COMICS.series} ${comicNumber(latest)}`;
 
@@ -53,11 +52,6 @@ const description = `${COMICS.tagline} ${COMICS.premise}`;
   description={description}
   active="latest"
   ogTitle={`${COMICS.series} — ${COMICS.tagline}`}
-  ogImage={latestOgImage}
-  ogImageAlt={latest.data.alt}
-  ogImageWidth={1200}
-  ogImageHeight={630}
-  ogImageType="image/jpeg"
 >
   <section class="lec-container lec-masthead" aria-labelledby="series-title">
     <div class="lec-masthead__copy">
@@ -66,11 +60,44 @@ const description = `${COMICS.tagline} ${COMICS.premise}`;
         <span class="lec-kicker__sep" aria-hidden="true">✦</span>
         <span>Series</span>
       </p>
-      <h1 id="series-title" class="lec-masthead__title">{COMICS.series}</h1>
+      <h1 id="series-title" class="lec-masthead__title">
+        <span class="lec-visually-hidden">{COMICS.series}</span>
+        <img
+          class="lec-masthead__logo lec-ink-ivory"
+          src={BRAND_ART.series.ivory}
+          alt=""
+          width={BRAND_ART.series.width}
+          height={BRAND_ART.series.height}
+          decoding="async"
+        />
+        <img
+          class="lec-masthead__logo lec-ink-black"
+          src={BRAND_ART.series.black}
+          alt=""
+          width={BRAND_ART.series.width}
+          height={BRAND_ART.series.height}
+          decoding="async"
+        />
+      </h1>
       <p class="lec-masthead__tagline">{COMICS.tagline}</p>
       <p class="lec-masthead__premise">{COMICS.premise}</p>
       <p class="lec-colophon">{COMICS.aiNote}</p>
     </div>
+
+    <figure class="lec-masthead__art">
+      <picture>
+        <source type="image/webp" srcset={HOME_HERO.srcset} sizes={HOME_HERO.sizes} />
+        <img
+          src={HOME_HERO.src}
+          alt={HOME_HERO.alt}
+          width={HOME_HERO.width}
+          height={HOME_HERO.height}
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
+    </figure>
 
     <nav class="lec-actions" aria-label="Start reading">
       <a
@@ -233,6 +260,28 @@ const description = `${COMICS.tagline} ${COMICS.premise}`;
     <header class="lec-section-head">
       <h2 id="about-title" class="lec-section-title">About</h2>
     </header>
-    <p class="lec-about__text">{ABOUT_TEXT}</p>
+    <div class="lec-about__inner">
+      <p class="lec-about__text">{ABOUT_TEXT}</p>
+      <div class="lec-about__seal" aria-hidden="true">
+        <img
+          class="lec-ink-ivory"
+          src={BRAND_ART.seal.ivory}
+          alt=""
+          width={BRAND_ART.seal.width}
+          height={BRAND_ART.seal.height}
+          loading="lazy"
+          decoding="async"
+        />
+        <img
+          class="lec-ink-black"
+          src={BRAND_ART.seal.black}
+          alt=""
+          width={BRAND_ART.seal.width}
+          height={BRAND_ART.seal.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </div>
   </section>
 </ComicsLayout>
