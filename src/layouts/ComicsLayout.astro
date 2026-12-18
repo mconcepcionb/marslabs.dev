@@ -13,6 +13,7 @@ interface Props {
   ogImageAlt?: string;
   ogImageWidth?: number;
   ogImageHeight?: number;
+  ogImageType?: string;
   ogType?: 'website' | 'article';
   publishedTime?: string;
   prevUrl?: string;
@@ -29,6 +30,7 @@ const {
   ogImageAlt,
   ogImageWidth,
   ogImageHeight,
+  ogImageType,
   ogType = 'website',
   publishedTime,
   prevUrl,
@@ -46,6 +48,7 @@ const {
   ogImageAlt={ogImageAlt}
   ogImageWidth={ogImageWidth}
   ogImageHeight={ogImageHeight}
+  ogImageType={ogImageType}
   ogType={ogType}
   ogSiteName={COMICS.publisher}
   publishedTime={publishedTime}

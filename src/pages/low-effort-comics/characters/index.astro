@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import ComicsLayout from '../../../layouts/ComicsLayout.astro';
+import { groupCharacters } from '../../../lib/characters';
 import {
   absoluteUrl,
   CHARACTER_WIDTHS,
@@ -17,6 +18,7 @@ import {
 
 const characters = await getCharacters();
 const comics = await getComicsByReadingOrder();
+const groups = groupCharacters(characters);
 const heroCharacter = characters[0];
 const heroImage = characterImage(heroCharacter.id);
 
@@ -46,72 +48,87 @@ const description = `Character portraits and biographies for the cast of ${COMIC
       </p>
     </header>
 
-    <div class="lec-character-grid">
-      {
-        characters.map((character, index) => {
-          const appearances = comics.filter((comic) =>
-            comic.data.characters.includes(character.id),
-          );
-          const count = appearances.length;
+    {
+      groups.map((group) => (
+        <section class="lec-character-group" aria-labelledby={`characters-${group.id}`}>
+          <header class="lec-character-group__head">
+            <h2 id={`characters-${group.id}`} class="lec-section-title">
+              {group.label}
+            </h2>
+            <span class="lec-meta">
+              {group.characters.length} {group.characters.length === 1 ? 'character' : 'characters'}
+            </span>
+          </header>
 
-          return (
-            <article id={character.id} class="lec-character-card">
-              <a
-                href={characterPath(character)}
-                class="lec-character-card__media"
-                aria-label={`Open reference sheet for ${character.data.name}`}
-              >
-                <Image
-                  src={characterImage(character.id)}
-                  alt={character.data.alt}
-                  format="webp"
-                  widths={CHARACTER_WIDTHS}
-                  sizes="(min-width: 1220px) 570px, (min-width: 768px) 47vw, calc(100vw - 2rem)"
-                  class="lec-character-card__img"
-                  loading={index < 2 ? 'eager' : 'lazy'}
-                  fetchpriority={index === 0 ? 'high' : 'auto'}
-                  decoding="async"
-                />
-              </a>
+          <div class="lec-character-grid">
+            {group.characters.map((character) => {
+              const appearances = comics.filter((comic) =>
+                comic.data.characters.includes(character.id),
+              );
+              const count = appearances.length;
+              const isLead =
+                group.id === groups[0].id && group.characters.indexOf(character) < 2;
 
-              <div class="lec-character-card__body">
-                <p class="lec-kicker">Portrait</p>
-                <h2 class="lec-character-card__name">
-                  <a href={characterPath(character)}>{character.data.name}</a>
-                </h2>
-                <p class="lec-character-card__description">{character.data.description}</p>
-                <p class="lec-character-card__appearances">
-                  {count === 0
-                    ? 'No comic appearances catalogued yet.'
-                    : `Appears in ${count} ${count === 1 ? 'comic' : 'comics'}`}
-                </p>
+              return (
+                <article id={character.id} class="lec-character-card">
+                  <a
+                    href={characterPath(character)}
+                    class="lec-character-card__media"
+                    aria-label={`Open character profile for ${character.data.name}`}
+                  >
+                    <Image
+                      src={characterImage(character.id)}
+                      alt={character.data.alt}
+                      format="webp"
+                      widths={CHARACTER_WIDTHS}
+                      sizes="(min-width: 1220px) 570px, (min-width: 768px) 47vw, calc(100vw - 2rem)"
+                      class="lec-character-card__img"
+                      loading={isLead ? 'eager' : 'lazy'}
+                      fetchpriority={isLead ? 'high' : 'auto'}
+                      decoding="async"
+                    />
+                  </a>
 
-                {count > 0 && (
-                  <details class="lec-appearances">
-                    <summary>View comics ({count})</summary>
-                    <ol class="lec-appearances__list">
-                      {appearances.map((comic) => (
-                        <li>
-                          <a href={comicPath(comic)} class="lec-appearances__link">
-                            <span class="lec-kicker">{comicNumber(comic)}</span>
-                            <span class="lec-appearances__title">{comic.data.title}</span>
-                            <time
-                              class="lec-appearances__date"
-                              datetime={comicDateAttr(comic)}
-                            >
-                              {formatComicDate(comic.data.date)}
-                            </time>
-                          </a>
-                        </li>
-                      ))}
-                    </ol>
-                  </details>
-                )}
-              </div>
-            </article>
-          );
-        })
-      }
-    </div>
+                  <div class="lec-character-card__body">
+                    <p class="lec-kicker">Portrait</p>
+                    <h2 class="lec-character-card__name">
+                      <a href={characterPath(character)}>{character.data.name}</a>
+                    </h2>
+                    <p class="lec-character-card__description">{character.data.description}</p>
+                    <p class="lec-character-card__appearances">
+                      {count === 0
+                        ? 'No comic appearances catalogued yet.'
+                        : `Appears in ${count} ${count === 1 ? 'comic' : 'comics'}`}
+                    </p>
+
+                    {count > 0 && (
+                      <details class="lec-appearances">
+                        <summary>View comics ({count})</summary>
+                        <ol class="lec-appearances__list">
+                          {appearances.map((comic) => (
+                            <li>
+                              <a href={comicPath(comic)} class="lec-appearances__link">
+                                <span class="lec-kicker">{comicNumber(comic)}</span>
+                                <span class="lec-appearances__title">{comic.data.title}</span>
+                                <time
+                                  class="lec-appearances__date"
+                                  datetime={comicDateAttr(comic)}
+                                >
+                                  {formatComicDate(comic.data.date)}
+                                </time>
+                              </a>
+                            </li>
+                          ))}
+                        </ol>
+                      </details>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      ))
+    }
   </section>
 </ComicsLayout>

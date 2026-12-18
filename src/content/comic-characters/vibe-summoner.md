@@ -1,7 +1,8 @@
 ---
 name: "The Vibe-Summoner"
 description: "A sorcerer who automates everything except his need to automate things."
-alt: "Character model sheet of the Vibe-Summoner: four turnaround views of a bearded old warlock in purple and red robes, plus expression close-ups labelled smug, concerned, offended and defeated."
+affiliation: "protagonists"
+alt: "Portrait of the Vibe-Summoner: a weathered, bearded warlock with long wavy brown hair and a grey streak, wearing a deep purple hooded cloak with red stitched trim and a skull-and-chain clasp, looking upward with a smug half-smile against a parchment background."
 order: 1
 source: "Ficha del Invocador de Vibes.png"
 bio: |

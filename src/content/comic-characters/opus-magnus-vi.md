@@ -1,7 +1,8 @@
 ---
 name: "Opus Magnus VI"
 description: "An elder scholarly archdemon of Ecclesia Anthropica."
-alt: "Character model sheet of Opus Magnus VI: four turnaround views of a tall red demon with long black horns, a grey beard and ornate crimson robes, plus expressions labelled solemn, analytical, doubtful and contemplative."
+affiliation: "ecclesia-anthropica"
+alt: "Portrait of Opus Magnus VI: a tall red demon with long curved black horns, glowing yellow eyes and a long grey beard, wearing ornate crimson-and-gold robes with a large red gem brooch, looking stern and contemplative."
 order: 12
 source: "Arquidemonio erudito de cuernos negros-3.png"
 bio: |

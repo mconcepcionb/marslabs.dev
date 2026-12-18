@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import ComicNav from '../../components/comics/ComicNav.astro';
+import ShareControls from '../../components/comics/ShareControls.astro';
+import { ABOUT_TEXT, SELECTED_STRIP_IDS } from '../../data/low-effort-comics';
 import ComicsLayout from '../../layouts/ComicsLayout.astro';
 import {
   absoluteUrl,
@@ -8,12 +10,14 @@ import {
   COMICS,
   comicDateAttr,
   comicImage,
+  comicMetaDescription,
   comicNumber,
   comicPath,
   formatComicDate,
   getCharacters,
   getComicsByReadingOrder,
   getComicsNewest,
+  ogImagePath,
   randomComicPath,
 } from '../../lib/comics';
 
@@ -29,8 +33,16 @@ const latestPrev = comics[latestIndex - 1];
 const latestNext = comics[latestIndex + 1];
 const recent = newest.filter((comic) => comic.id !== latest.id).slice(0, 3);
 
+const selected = SELECTED_STRIP_IDS.map((id) => {
+  const comic = comics.find((item) => item.id === id);
+  if (!comic) throw new Error(`Selected strip "${id}" does not exist.`);
+  return comic;
+});
+
 const latestImage = comicImage(latest.id);
-const latestImageUrl = absoluteUrl(latestImage.src);
+const latestOgImage = absoluteUrl(ogImagePath(latest.id));
+const latestCanonical = absoluteUrl(comicPath(latest));
+const latestShareTitle = `${latest.data.title} — ${COMICS.series} ${comicNumber(latest)}`;
 
 const title = `${COMICS.series} — ${COMICS.publisher}`;
 const description = `${COMICS.tagline} ${COMICS.premise}`;
@@ -41,10 +53,11 @@ const description = `${COMICS.tagline} ${COMICS.premise}`;
   description={description}
   active="latest"
   ogTitle={`${COMICS.series} — ${COMICS.tagline}`}
-  ogImage={latestImageUrl}
+  ogImage={latestOgImage}
   ogImageAlt={latest.data.alt}
-  ogImageWidth={latestImage.width}
-  ogImageHeight={latestImage.height}
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  ogImageType="image/jpeg"
 >
   <section class="lec-container lec-masthead" aria-labelledby="series-title">
     <div class="lec-masthead__copy">
@@ -60,9 +73,13 @@ const description = `${COMICS.tagline} ${COMICS.premise}`;
     </div>
 
     <nav class="lec-actions" aria-label="Start reading">
-      <a href={comicPath(first)} class="lec-action lec-action--primary">
+      <a
+        href={comicPath(first)}
+        class="lec-action lec-action--primary"
+        aria-label={`Start reading from the beginning of the reading order: ${comicNumber(first)} — ${first.data.title}`}
+      >
         Start reading
-        <span class="lec-action__meta">{comicNumber(first)}</span>
+        <span class="lec-action__meta">Reading 1 of {comics.length}</span>
       </a>
       <a href={randomComicPath(latest.id)} class="lec-action">Random comic</a>
       <a href="/low-effort-comics/archive/" class="lec-action">
@@ -125,6 +142,52 @@ const description = `${COMICS.tagline} ${COMICS.premise}`;
         <a href={comicPath(latest)} class="lec-text-link">Open latest comic →</a>
       </figcaption>
     </figure>
+
+    <div class="lec-latest__share">
+      <ShareControls
+        title={latestShareTitle}
+        text={comicMetaDescription(latest)}
+        url={latestCanonical}
+        label="Share the latest comic"
+      />
+    </div>
+  </section>
+
+  <section class="lec-container lec-selected" aria-labelledby="selected-title">
+    <header class="lec-section-head">
+      <h2 id="selected-title" class="lec-section-title">Selected strips</h2>
+      <span class="lec-meta">Editor's picks</span>
+    </header>
+
+    <div class="lec-selected__grid">
+      {
+        selected.map((comic) => (
+          <article class="lec-mini-card">
+            <a href={comicPath(comic)} class="lec-mini-card__link">
+              <span class="lec-mini-card__thumb">
+                <Image
+                  src={comicImage(comic.id)}
+                  alt={comic.data.alt}
+                  format="webp"
+                  widths={COMIC_WIDTHS}
+                  sizes="(min-width: 900px) 380px, (min-width: 560px) 45vw, calc(100vw - 1.5rem)"
+                  class="lec-mini-card__img"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </span>
+              <span class="lec-mini-card__body">
+                <span class="lec-kicker">
+                  {comicNumber(comic)} <span aria-hidden="true">·</span>{' '}
+                  <time datetime={comicDateAttr(comic)}>{formatComicDate(comic.data.date)}</time>
+                </span>
+                <span class="lec-mini-card__title">{comic.data.title}</span>
+              </span>
+            </a>
+          </article>
+        ))
+      }
+    </div>
   </section>
 
   <section class="lec-container lec-recent" aria-labelledby="recent-title">
@@ -164,5 +227,12 @@ const description = `${COMICS.tagline} ${COMICS.premise}`;
         ))
       }
     </div>
+  </section>
+
+  <section class="lec-container lec-about" aria-labelledby="about-title">
+    <header class="lec-section-head">
+      <h2 id="about-title" class="lec-section-title">About</h2>
+    </header>
+    <p class="lec-about__text">{ABOUT_TEXT}</p>
   </section>
 </ComicsLayout>

@@ -1,7 +1,8 @@
 ---
 name: "Haikuron VI"
 description: "A lightweight infernal demon of Ecclesia Anthropica."
-alt: "Character model sheet of Haikuron VI: four turnaround views of a red spiky horned demon in dark armor with a red sash, plus expressions labelled alert, smug, impatient and confused."
+affiliation: "ecclesia-anthropica"
+alt: "Portrait of Haikuron VI: a red, spiky-skinned horned demon with glowing yellow eyes and small fangs, wearing dark armor with gold trim and shoulder plates, grinning with a sly expression."
 order: 10
 source: "Haikuron VI, modelo de personaje infernal-1.png"
 bio: |

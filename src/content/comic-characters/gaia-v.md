@@ -1,7 +1,8 @@
 ---
 name: "Gaia V"
 description: "The grounded and practical demon of the Aperta Daemonica pantheon."
-alt: "Character model sheet of Gaia V: four turnaround views of a horned woman with green hair in a long braid, wearing green and brown layered robes with a belt pouch, plus expressions labelled focused, practical, skeptical and exasperated."
+affiliation: "aperta-daemonica"
+alt: "Portrait of Gaia V: a green-haired horned woman with a thick braid, pointed ears, a green gem earring and a green-and-gold cloak fastened with a green jewel pendant, looking confidently to the side."
 order: 7
 source: "Gaia V_ hoja de personaje.png"
 bio: |

@@ -1,7 +1,8 @@
 ---
 name: "Hyperion V"
 description: "A radiant solar demon belonging to the Aperta Daemonica pantheon."
-alt: "Character model sheet of Hyperion V: four turnaround views of a bearded solar figure with golden horns and a halo, wearing layered dark and gold robes, plus expressions labelled composed, reassuring, hesitant and interrupted."
+affiliation: "aperta-daemonica"
+alt: "Portrait of Hyperion V: a golden-haired, bearded solar figure with large curved horns, a radiant golden halo crown, a sun-shaped earring and ornate dark-and-gold robes with sun motifs, smiling serenely."
 order: 9
 source: "Hiperión V, hoja de personaje solar-3.png"
 bio: |

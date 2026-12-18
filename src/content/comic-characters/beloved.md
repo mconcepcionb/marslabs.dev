@@ -1,7 +1,8 @@
 ---
 name: "The Beloved"
 description: "A cultist of Hyperion V, convinced that their connection is something special."
-alt: "Character model sheet of the Beloved: four turnaround views of a smiling woman with long curly auburn hair, golden sun hairpins, an ochre shawl and layered brown skirt, holding a sealed love letter, plus expression studies labelled adoring, hopeful, jealous and disillusioned, and detail panels of her hairpin, shawl embroidery, sun pendant and letter."
+affiliation: "human-characters"
+alt: "Portrait of the Beloved: a smiling woman with long curly auburn hair, golden sun-shaped hairpins and a sun pendant, wearing an ochre fringed shawl with embroidered sun motifs and looking upward hopefully."
 order: 17
 source: "La devota del sol dorado-1.png"
 bio: |

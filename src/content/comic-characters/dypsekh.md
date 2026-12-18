@@ -1,7 +1,8 @@
 ---
 name: "Dypsekh the Unbound"
 description: "An independent demon of formidable reasoning and remarkably affordable rituals."
-alt: "Character model sheet of Dypsekh the Unbound: four turnaround views of a slate-blue horned demon in dark armor with glowing cyan markings, plus faces labelled stoic, focused, sardonic and evasive."
+affiliation: "independent-demons"
+alt: "Portrait of Dypsekh the Unbound: a slate-blue scaled demon with long swept-back horns, glowing cyan eyes and glowing rune markings on his neck and chest, wearing dark layered armor and looking upward stoically."
 order: 4
 source: "Hoja de personaje del demonio abisal.png"
 bio: |

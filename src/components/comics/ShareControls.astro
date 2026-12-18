@@ -1,0 +1,108 @@
+---
+interface Props {
+  title: string;
+  text: string;
+  url: string;
+  label?: string;
+}
+
+const { title, text, url, label = 'Share this comic' } = Astro.props;
+const linkedinShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+const blueskyShareUrl = `https://bsky.app/intent/compose?text=${encodeURIComponent(`${title} ${url}`)}`;
+---
+
+<div class="lec-share" role="group" aria-label={label}>
+  <a
+    href={linkedinShareUrl}
+    class="lec-share__btn lec-share__btn--primary"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Share on LinkedIn (opens in a new tab)"
+  >
+    Share on LinkedIn
+  </a>
+  <a
+    href={blueskyShareUrl}
+    class="lec-share__btn"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Share on Bluesky (opens in a new tab)"
+  >
+    Bluesky
+  </a>
+  <button id="share-copy" type="button" class="lec-share__btn" data-copy-url={url}>
+    Copy permalink
+  </button>
+  <button
+    id="share-native"
+    type="button"
+    class="lec-share__btn hidden"
+    data-share-title={title}
+    data-share-text={text}
+    data-share-url={url}
+  >
+    Share
+  </button>
+  <span id="share-status" class="lec-share__status" role="status" aria-live="polite"></span>
+</div>
+
+<script>
+  const copyButton = document.querySelector<HTMLButtonElement>('#share-copy');
+  const nativeButton = document.querySelector<HTMLButtonElement>('#share-native');
+  const status = document.querySelector<HTMLElement>('#share-status');
+  let statusTimer: number | undefined;
+
+  const announce = (message: string) => {
+    if (!status) return;
+    status.textContent = message;
+    window.clearTimeout(statusTimer);
+    statusTimer = window.setTimeout(() => {
+      if (status) status.textContent = '';
+    }, 3000);
+  };
+
+  const copyText = async (text: string): Promise<boolean> => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch {}
+      area.remove();
+      return ok;
+    }
+  };
+
+  if (copyButton) {
+    copyButton.addEventListener('click', async () => {
+      const ok = await copyText(copyButton.dataset.copyUrl ?? window.location.href);
+      announce(ok ? 'Permalink copied' : 'Copy failed — copy the address bar URL.');
+    });
+  }
+
+  if (nativeButton && typeof navigator.share === 'function') {
+    nativeButton.classList.remove('hidden');
+    nativeButton.addEventListener('click', async () => {
+      try {
+        await navigator.share({
+          title: nativeButton.dataset.shareTitle,
+          text: nativeButton.dataset.shareText,
+          url: nativeButton.dataset.shareUrl ?? window.location.href,
+        });
+      } catch (error) {
+        if ((error as DOMException)?.name !== 'AbortError') {
+          announce('Share unavailable — use Copy permalink.');
+        }
+      }
+    });
+  }
+</script>

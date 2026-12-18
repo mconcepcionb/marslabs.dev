@@ -1,7 +1,8 @@
 ---
 name: "Sonnéth VI"
 description: "The dependable workhorse of Ecclesia Anthropica."
-alt: "Character model sheet of Sonnéth VI: four turnaround views of a red horned demon with a beard, wearing worn leather armor with a belt and knife, plus expressions labelled focused, exhausted, resigned and exasperated."
+affiliation: "ecclesia-anthropica"
+alt: "Portrait of Sonnéth VI: a red-skinned horned demon with a short dark beard, pointed ears and a tired, resigned expression, wearing dark leather-and-metal armor with gold buckles and straps."
 order: 11
 source: "Sonnéth VI_ modelo de demonio infernal-2.png"
 bio: |

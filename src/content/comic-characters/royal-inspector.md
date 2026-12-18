@@ -1,7 +1,8 @@
 ---
 name: "The Royal Inspector"
 description: "An uncompromising officer of the Crown with an inconvenient interest in accountability."
-alt: "Character model sheet of the Royal Inspector: four turnaround views of a stern woman with braided hair in an ornate dark purple gown with a silver key necklace, plus expressions labelled assessing, skeptical, unimpressed and disapproving."
+affiliation: "human-characters"
+alt: "Portrait of the Royal Inspector: a stern woman with swept-back brown hair in a pearl-studded netted bun and a pearl drop earring, wearing a dark purple high-collared cloak with silver embroidery and a large silver key necklace, looking upward with a skeptical expression."
 order: 14
 source: "Inspectora real_ hoja de modelo-2.png"
 bio: |

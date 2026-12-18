@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import ComicsLayout from '../../../layouts/ComicsLayout.astro';
+import { affiliationLabel } from '../../../lib/characters';
 import {
   absoluteUrl,
   CHARACTER_WIDTHS,
@@ -37,6 +38,7 @@ const firstComic = (await getComicsByReadingOrder())[0];
 const image = characterImage(character.id);
 const imageUrl = absoluteUrl(image.src);
 const count = appearances.length;
+const affiliation = affiliationLabel(character.data.affiliation);
 
 const title = `${character.data.name} — ${COMICS.series} | ${COMICS.publisher}`;
 const description = characterMetaDescription(character, count);
@@ -64,45 +66,49 @@ const description = characterMetaDescription(character, count);
         <h1 class="lec-page__title">{character.data.name}</h1>
         <p class="lec-page__lede">{character.data.description}</p>
       </div>
-      <p class="lec-meta">Portrait · {count} {count === 1 ? 'appearance' : 'appearances'}</p>
+      <p class="lec-meta">
+        {affiliation} · {count} {count === 1 ? 'appearance' : 'appearances'}
+      </p>
     </header>
 
-    <figure class="lec-character-page__figure">
-      <div class="lec-character-frame">
-        <Image
-          src={image}
-          alt={character.data.alt}
-          format="webp"
-          widths={CHARACTER_WIDTHS}
-          sizes="(min-width: 1160px) 1100px, calc(100vw - 2rem)"
-          class="lec-character-page__img"
-          loading="eager"
-          fetchpriority="high"
-          decoding="async"
-        />
-      </div>
-      <figcaption class="lec-comic__caption">
-        <span class="lec-comic__caption-label">{character.data.name} — character portrait</span>
-        <a href="/low-effort-comics/characters/" class="lec-text-link">All characters →</a>
-      </figcaption>
-    </figure>
+    <div class="lec-character-profile">
+      <figure class="lec-character-page__figure">
+        <div class="lec-character-frame">
+          <Image
+            src={image}
+            alt={character.data.alt}
+            format="webp"
+            widths={CHARACTER_WIDTHS}
+            sizes="(min-width: 900px) 420px, calc(100vw - 2rem)"
+            class="lec-character-page__img"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+        <figcaption class="lec-comic__caption">
+          <span class="lec-comic__caption-label">{character.data.name} — character portrait</span>
+          <a href="/low-effort-comics/characters/" class="lec-text-link">All characters →</a>
+        </figcaption>
+      </figure>
 
-    <section class="lec-character-page__bio" aria-labelledby="bio-title">
-      <h2 id="bio-title" class="lec-section-title">Biography</h2>
-      <div class="lec-character-bio">
-        {character.data.bio
-          .split(/\n\s*\n/)
-          .map((paragraph) => paragraph.replace(/\s*\n\s*/g, ' ').trim())
-          .map((paragraph) => (
-            <p>{paragraph}</p>
-          ))}
-      </div>
-    </section>
+      <section class="lec-character-page__bio" aria-labelledby="bio-title">
+        <h2 id="bio-title" class="lec-section-title">Biography</h2>
+        <div class="lec-character-bio">
+          {character.data.bio
+            .split(/\n\s*\n/)
+            .map((paragraph) => paragraph.replace(/\s*\n\s*/g, ' ').trim())
+            .map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+        </div>
+      </section>
+    </div>
 
     <section class="lec-character-page__appearances" aria-labelledby="appearances-title">
       <div class="lec-section-head">
         <h2 id="appearances-title" class="lec-section-title">Appears in</h2>
-        <a href={comicPath(firstComic)} class="lec-text-link">Start reading →</a>
+        <a href={comicPath(firstComic)} class="lec-text-link">Start reading from the beginning →</a>
       </div>
 
       {

@@ -69,6 +69,13 @@ const comicCharacters = defineCollection({
   schema: z.object({
     name: z.string(),
     description: z.string(),
+    affiliation: z.enum([
+      'protagonists',
+      'aperta-daemonica',
+      'ecclesia-anthropica',
+      'independent-demons',
+      'human-characters',
+    ]),
     alt: z.string(),
     order: z.number(),
     source: z.string(),

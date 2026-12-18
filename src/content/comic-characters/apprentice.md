@@ -1,7 +1,8 @@
 ---
 name: "The Apprentice"
 description: "An aspiring warlock learning a profession that is being automated around him."
-alt: "Character model sheet of the Apprentice: four turnaround views of a young man with curly brown hair in a purple tunic, brown cloak and satchel, plus expressions labelled eager, curious, skeptical and awkward."
+affiliation: "human-characters"
+alt: "Portrait of the Apprentice: a young man with tousled curly brown hair and freckles, wearing a patched purple tunic and a brown-orange cloak with a large belt buckle, looking upward with a hopeful, uncertain expression."
 order: 13
 source: "Hoja de modelo del aprendiz-1.png"
 bio: |

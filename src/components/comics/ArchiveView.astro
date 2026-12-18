@@ -13,6 +13,7 @@ import {
   getComicsByPublication,
   getComicsByReadingOrder,
   getComicsNewest,
+  ogImagePath,
 } from '../../lib/comics';
 
 interface Props {
@@ -28,7 +29,7 @@ const [reading, newest, publication] = await Promise.all([
 ]);
 const latest = newest[0];
 const items = order === 'reading' ? reading : order === 'newest' ? newest : publication;
-const latestImage = comicImage(latest.id);
+const latestOgImage = absoluteUrl(ogImagePath(latest.id));
 
 const orderLabel =
   order === 'reading'
@@ -52,10 +53,11 @@ const description = `Browse all ${reading.length} strips of ${COMICS.series} in 
   description={description}
   active="archive"
   ogTitle={`${COMICS.series} — Archive`}
-  ogImage={absoluteUrl(latestImage.src)}
+  ogImage={latestOgImage}
   ogImageAlt={latest.data.alt}
-  ogImageWidth={latestImage.width}
-  ogImageHeight={latestImage.height}
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  ogImageType="image/jpeg"
 >
   <section class="lec-container lec-page">
     <header class="lec-page__head">
@@ -115,7 +117,9 @@ const description = `Browse all ${reading.length} strips of ${COMICS.series} in 
                 <span class="lec-archive-card__meta">
                   <span class="lec-kicker">{comicNumber(comic)}</span>
                   {order === 'reading' && (
-                    <span class="lec-archive-card__position">Read {index + 1}</span>
+                    <span class="lec-archive-card__position">
+                      Reading {index + 1} of {reading.length}
+                    </span>
                   )}
                   {comic.id === latest.id && <span class="lec-badge">Latest published</span>}
                 </span>

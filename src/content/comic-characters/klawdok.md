@@ -1,7 +1,8 @@
 ---
 name: "Klawdok Fabelius VI"
 description: "The flagship archdemon of Ecclesia Anthropica."
-alt: "Character model sheet of Klawdok Fabelius VI: four turnaround views of a muscular red horned demon in ornate armor, plus faces labelled imperious, smug, baffled and embarrassed."
+affiliation: "ecclesia-anthropica"
+alt: "Portrait of Klawdok Fabelius VI: a massive red demon with huge curled ram horns, glowing yellow eyes, a spiked crown-like crest and heavy black-and-gold shoulder armor, scowling against a parchment background."
 order: 3
 source: "Hoja de modelo de Klawdok Fabelius VI.png"
 bio: |

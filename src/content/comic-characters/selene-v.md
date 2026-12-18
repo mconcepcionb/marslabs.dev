@@ -1,7 +1,8 @@
 ---
 name: "Selene V"
 description: "A swift lunar demon of the Aperta Daemonica pantheon."
-alt: "Character model sheet of Selene V: four turnaround views of a pale horned demoness with short white hair in blue and silver robes, plus expressions labelled curious, eager, impatient and smug."
+affiliation: "aperta-daemonica"
+alt: "Portrait of Selene V: a pale lavender-skinned demoness with short white hair, crescent-shaped dark horns, a crescent moon earring and a dark blue cloak with silver embroidery and a crescent clasp, smiling brightly."
 order: 8
 source: "Selene V, archidemonia celestial-2.png"
 bio: |

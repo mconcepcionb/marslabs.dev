@@ -55,3 +55,6 @@ order come only from the arc file.
 
 Character pages, the cast list on comic pages and the "Appears in" lists on
 character pages are derived automatically; no separate index needs editing.
+The homepage "Selected strips" list and the About text live in
+`src/data/low-effort-comics.ts`. Open Graph JPEG images (1200×630) are generated
+automatically for every strip at build time.

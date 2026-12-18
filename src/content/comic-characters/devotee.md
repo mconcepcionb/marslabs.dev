@@ -1,7 +1,8 @@
 ---
 name: "The Devotee"
 description: "A faithful cultist of Hyperion V in search of divine reassurance."
-alt: "Character model sheet of the Devotee: four turnaround views of a curly-haired man in a patched purple robe and a yellow sun-embroidered scarf, carrying a notebook and quill, plus expression studies labelled adoring, dreamy, jealous and baffled, and detail panels of his hair, sun pendant, scarf and notebook."
+affiliation: "human-characters"
+alt: "Portrait of the Devotee: a smiling curly-haired man with a moustache and light stubble, wearing a patched purple robe and a yellow sun-embroidered scarf with a golden sun pendant, looking upward with a rapt expression."
 order: 18
 source: "El devoto del sol dorado-2.png"
 bio: |

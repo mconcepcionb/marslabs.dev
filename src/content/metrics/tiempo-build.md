@@ -1,6 +1,6 @@
 ---
 min: 0
-max: 2.55
+max: 11.25
 unit: "s"
 text: "segundos de build"
 ---

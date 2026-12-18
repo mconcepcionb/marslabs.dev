@@ -1,7 +1,8 @@
 ---
 name: "The High Bishop of Anthropica"
 description: "A leading authority on the responsible proliferation of demons."
-alt: "Character model sheet of the High Bishop of Anthropica: four turnaround views of a smiling old bishop in white and gold vestments with a mitre and staff, plus expressions labelled benevolent, gravely concerned, reassuring and morally certain."
+affiliation: "ecclesia-anthropica"
+alt: "Portrait of the High Bishop of Anthropica: a smiling elderly man with white hair and a full white beard, wearing a white-and-gold mitre and matching ornate vestments decorated with sun emblems."
 order: 6
 source: "Ficha del Alto Obispo de Anthropica.png"
 bio: |

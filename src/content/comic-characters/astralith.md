@@ -1,7 +1,8 @@
 ---
 name: "Astralith V"
 description: "The celestial archdemon and leading figure of Aperta Daemonica."
-alt: "Character model sheet of Astralith V: four turnaround views of a horned demoness in flowing purple robes with a golden crown, plus expressions labelled regal, confident, unimpressed and concentrating."
+affiliation: "aperta-daemonica"
+alt: "Portrait of Astralith V: a lavender-skinned demoness with long flowing lavender hair, an elaborate golden crown set with purple gems, pointed ears with jeweled earrings and ornate purple-and-gold armor, gazing down with a haughty expression."
 order: 5
 source: "Astralith V_ hoja de personaje.png"
 bio: |

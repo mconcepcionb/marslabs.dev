@@ -58,6 +58,7 @@ export type ComicCharacter = CollectionEntry<'comicCharacters'>;
 export const absoluteUrl = (path: string): string => new URL(path, COMICS.siteUrl).href;
 
 export const comicPath = (comic: Comic): string => `${COMICS.basePath}/${comic.id}/`;
+export const ogImagePath = (comicId: string): string => `${COMICS.basePath}/og/${comicId}.jpg`;
 export const characterPath = (character: ComicCharacter): string =>
   `${COMICS.basePath}/characters/${character.id}/`;
 export const randomComicPath = (excludeId?: string): string =>

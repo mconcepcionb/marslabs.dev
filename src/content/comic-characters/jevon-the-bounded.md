@@ -1,7 +1,8 @@
 ---
 name: "Jevon the Bounded"
 description: "A specialized, strictly bounded demon of the TypeSafe tradition."
-alt: "Character model sheet of Jevon the Bounded: four turnaround views of a blocky stone-armored automaton with glowing yellow eyes and a geometric tabard, plus states labelled idle, classifying, high confidence showing yes 98 percent and low confidence showing yes 51 percent."
+affiliation: "independent-demons"
+alt: "Portrait of Jevon the Bounded: a blocky faceted stone-armored automaton with angular horns, glowing yellow rectangular eyes and gold geometric trim, including a diamond emblem on its chest."
 order: 15
 source: "Jevon el Acotado_ ficha de personaje.png"
 bio: |

@@ -2,6 +2,8 @@
 # Multi-stage: build del SSG en node, serve en nginx.
 FROM node:22-alpine AS build
 WORKDIR /app
+# Fuentes para las imágenes Open Graph generadas en build con sharp/SVG.
+RUN apk add --no-cache font-dejavu
 # pnpm global para el build (la versión la fija packageManager).
 RUN npm install -g pnpm@12.4.1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
