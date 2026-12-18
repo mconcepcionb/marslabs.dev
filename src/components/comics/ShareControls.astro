@@ -1,108 +1,506 @@
 ---
+import { COMICS } from '../../lib/comics';
+import { buildComicShareLinks } from '../../lib/share';
+
 interface Props {
+  comicId: string;
   title: string;
-  text: string;
+  order: number;
   url: string;
+  imageUrl: string;
+  imageWidth: number;
+  imageHeight: number;
+  panelCount?: number;
   label?: string;
 }
 
-const { title, text, url, label = 'Share this comic' } = Astro.props;
-const linkedinShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
-const blueskyShareUrl = `https://bsky.app/intent/compose?text=${encodeURIComponent(`${title} ${url}`)}`;
+const {
+  comicId,
+  title,
+  order,
+  url,
+  imageUrl,
+  imageWidth,
+  imageHeight,
+  panelCount = 0,
+  label = 'Share this comic',
+} = Astro.props;
+
+const links = buildComicShareLinks({ url, title, series: COMICS.series, order });
+const shareTitle = `${title} — ${COMICS.series} No. ${order}`;
+const shareBase = `/low-effort-comics/share/${comicId}`;
+const downloadBase = `the-vibe-summoner-no-${order}-${comicId}`;
+const horizontalUrl = `${shareBase}/horizontal.jpg`;
+const portraitUrl = `${shareBase}/portrait.jpg`;
+const storyUrl = `${shareBase}/story.jpg`;
+const panelUrls = Array.from(
+  { length: panelCount },
+  (_, index) => `${shareBase}/panel-${index + 1}.jpg`,
+);
+
+type PlatformKey = 'linkedin' | 'x' | 'bluesky' | 'reddit' | 'whatsapp' | 'telegram' | 'facebook';
+
+const primaryPlatforms: Array<{ id: PlatformKey; label: string }> = [
+  { id: 'linkedin', label: 'LinkedIn' },
+  { id: 'x', label: 'X' },
+  { id: 'bluesky', label: 'Bluesky' },
+];
+
+const morePlatforms: Array<{ id: PlatformKey; label: string }> = [
+  { id: 'reddit', label: 'Reddit' },
+  { id: 'whatsapp', label: 'WhatsApp' },
+  { id: 'telegram', label: 'Telegram' },
+  { id: 'facebook', label: 'Facebook' },
+];
+
+const ICON_PATHS: Record<string, string> = {
+  linkedin:
+    'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z',
+  x: 'M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z',
+  bluesky:
+    'M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8Z',
+  reddit:
+    'M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z',
+  whatsapp:
+    'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z',
+  telegram:
+    'M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z',
+  facebook:
+    'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z',
+  mastodon:
+    'M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z',
+};
 ---
 
-<div class="lec-share" role="group" aria-label={label}>
-  <a
-    href={linkedinShareUrl}
-    class="lec-share__btn lec-share__btn--primary"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Share on LinkedIn (opens in a new tab)"
-  >
-    Share on LinkedIn
-  </a>
-  <a
-    href={blueskyShareUrl}
-    class="lec-share__btn"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Share on Bluesky (opens in a new tab)"
-  >
-    Bluesky
-  </a>
-  <button id="share-copy" type="button" class="lec-share__btn" data-copy-url={url}>
-    Copy permalink
-  </button>
-  <button
-    id="share-native"
-    type="button"
-    class="lec-share__btn hidden"
-    data-share-title={title}
-    data-share-text={text}
-    data-share-url={url}
-  >
-    Share
-  </button>
-  <span id="share-status" class="lec-share__status" role="status" aria-live="polite"></span>
+<div
+  class="lec-share-panel"
+  data-lec-share
+  data-comic-id={comicId}
+  data-share-url={url}
+  data-share-title={shareTitle}
+  data-share-text={shareTitle}
+  data-image-url={imageUrl}
+  data-image-width={imageWidth}
+  data-image-height={imageHeight}
+>
+  <div class="lec-share" role="group" aria-label={label}>
+    <p class="lec-share__heading lec-kicker">
+      Share <span class="lec-kicker__sep" aria-hidden="true">·</span> {COMICS.series}
+    </p>
+    <div class="lec-share__row">
+      <button
+        type="button"
+        class="lec-share__btn lec-share__btn--primary lec-share__btn--native"
+        data-lec-native
+        hidden
+        aria-label="Share using this device (opens the system share sheet)"
+        title="Share using this device"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98" />
+        </svg>
+        <span>Share</span>
+      </button>
+
+      {
+        primaryPlatforms.map((platform) => (
+          <a
+            href={links[platform.id]}
+            class="lec-share__btn lec-share__btn--icon"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Share on ${platform.label} (opens in a new tab)`}
+            title={`Share on ${platform.label}`}
+            data-lec-platform={platform.id}
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d={ICON_PATHS[platform.id]} />
+            </svg>
+          </a>
+        ))
+      }
+
+      <button
+        type="button"
+        class="lec-share__btn lec-share__btn--copy"
+        data-lec-copy-link
+        aria-label="Copy permalink"
+        title="Copy permalink"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+        <span>Copy link</span>
+      </button>
+
+      <details class="lec-share__more">
+        <summary class="lec-share__btn lec-share__btn--more" title="More sharing options">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.8" />
+            <circle cx="12" cy="12" r="1.8" />
+            <circle cx="19" cy="12" r="1.8" />
+          </svg>
+          <span>More sharing options</span>
+        </summary>
+        <div class="lec-share__more-panel">
+          <p class="lec-kicker">More sharing options</p>
+          <ul class="lec-share__more-list">
+            {
+              morePlatforms.map((platform) => (
+                <li>
+                  <a
+                    href={links[platform.id]}
+                    class="lec-share__option"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-lec-platform={platform.id}
+                  >
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d={ICON_PATHS[platform.id]} />
+                    </svg>
+                    <span>{platform.label}</span>
+                    <span class="lec-share__option-meta" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+
+          <form class="lec-share__mastodon" data-lec-mastodon>
+            <label class="lec-kicker" for={`lec-mastodon-instance-${comicId}`}>
+              Mastodon instance
+            </label>
+            <div class="lec-share__mastodon-row">
+              <input
+                id={`lec-mastodon-instance-${comicId}`}
+                class="lec-share__input"
+                name="instance"
+                type="text"
+                inputmode="url"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                placeholder="mastodon.social"
+                aria-describedby={`lec-mastodon-hint-${comicId}`}
+              />
+              <button type="submit" class="lec-share__btn lec-share__btn--primary">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d={ICON_PATHS.mastodon} />
+                </svg>
+                <span>Share</span>
+              </button>
+            </div>
+            <p class="lec-share__hint" id={`lec-mastodon-hint-${comicId}`}>
+              Your server, e.g. mastodon.social or fosstodon.org. Remembered only in this browser.
+            </p>
+          </form>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="lec-share lec-share--media" role="group" aria-label="Share as image">
+    <p class="lec-share__heading lec-kicker">
+      Share as image <span class="lec-kicker__sep" aria-hidden="true">·</span> Redistribute the strip
+    </p>
+    <div class="lec-share__row">
+      <a
+        href={imageUrl}
+        download={`${downloadBase}.webp`}
+        class="lec-share__btn"
+        data-lec-download="original"
+        title="Download the original comic image"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12" />
+          <path d="m7 10 5 5 5-5" />
+          <path d="M5 21h14" />
+        </svg>
+        <span>Download original</span>
+      </a>
+      <a
+        href={horizontalUrl}
+        download={`${downloadBase}-horizontal.jpg`}
+        class="lec-share__btn"
+        data-lec-download="horizontal"
+        title="Download a 16:9 social media image with discreet attribution"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <circle cx="9" cy="10" r="1.5" />
+          <path d="m21 16-5-5-8 9" />
+        </svg>
+        <span>Download social version</span>
+      </a>
+      <button
+        type="button"
+        class="lec-share__btn"
+        data-lec-copy-image
+        hidden
+        aria-label="Copy comic image to the clipboard"
+        title="Copy image"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="11" height="11" rx="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+        <span>Copy image</span>
+      </button>
+      <button
+        type="button"
+        class="lec-share__btn"
+        data-lec-share-image
+        hidden
+        aria-label="Share the comic image using this device"
+        title="Share image"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" />
+          <path d="M16 6l-4-4-4 4" />
+          <path d="M12 2v14" />
+        </svg>
+        <span>Share image</span>
+      </button>
+
+      <details class="lec-share__more">
+        <summary class="lec-share__btn lec-share__btn--more" title="More download formats">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          <span>More formats</span>
+        </summary>
+        <div class="lec-share__more-panel">
+          <p class="lec-kicker">More formats</p>
+          <ul class="lec-share__format-list">
+            <li>
+              <a
+                href={portraitUrl}
+                download={`${downloadBase}-portrait-4x5.jpg`}
+                class="lec-share__option"
+                data-lec-download="portrait"
+              >
+                <span>Instagram post</span>
+                <span class="lec-share__option-meta">4:5 · 1080×1350</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={storyUrl}
+                download={`${downloadBase}-story-9x16.jpg`}
+                class="lec-share__option"
+                data-lec-download="story"
+              >
+                <span>Stories / Reels</span>
+                <span class="lec-share__option-meta">9:16 · 1080×1920</span>
+              </a>
+            </li>
+            {
+              panelUrls.map((panelUrl, index) => (
+                <li>
+                  <a
+                    href={panelUrl}
+                    download={`${downloadBase}-carousel-${index + 1}.jpg`}
+                    class="lec-share__option"
+                    data-lec-download={`panel-${index + 1}`}
+                  >
+                    <span>Carousel slide {index + 1}</span>
+                    <span class="lec-share__option-meta">4:5 · 1080×1350</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          {
+            panelCount < 2 && (
+              <p class="lec-share__hint">
+                Carousel slides are not available for this strip because its panels could not be
+                separated reliably.
+              </p>
+            )
+          }
+          <p class="lec-share__hint">
+            Social versions keep the whole comic, without cropping, and add a discreet series
+            credit.
+          </p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <p class="lec-share__status" role="status" aria-live="polite" data-lec-status></p>
 </div>
 
 <script>
-  const copyButton = document.querySelector<HTMLButtonElement>('#share-copy');
-  const nativeButton = document.querySelector<HTMLButtonElement>('#share-native');
-  const status = document.querySelector<HTMLElement>('#share-status');
-  let statusTimer: number | undefined;
+  import {
+    canCopyImage,
+    canShareFiles,
+    copyText,
+    imageUrlToBlob,
+    trackComicEvent,
+  } from '../../scripts/comics-client';
 
-  const announce = (message: string) => {
-    if (!status) return;
-    status.textContent = message;
-    window.clearTimeout(statusTimer);
-    statusTimer = window.setTimeout(() => {
-      if (status) status.textContent = '';
-    }, 3000);
-  };
-
-  const copyText = async (text: string): Promise<boolean> => {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      const area = document.createElement('textarea');
-      area.value = text;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.appendChild(area);
-      area.select();
-      let ok = false;
-      try {
-        ok = document.execCommand('copy');
-      } catch {}
-      area.remove();
-      return ok;
+  const normalizeInstance = (raw: string): string | null => {
+    let value = raw.trim().toLowerCase();
+    value = value.replace(/^https?:\/\//, '').replace(/\/+$/, '');
+    if (value.includes('/')) value = value.split('/')[0];
+    if (!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+(?::\d+)?$/.test(value)) {
+      return null;
     }
+    return value;
   };
 
-  if (copyButton) {
-    copyButton.addEventListener('click', async () => {
-      const ok = await copyText(copyButton.dataset.copyUrl ?? window.location.href);
-      announce(ok ? 'Permalink copied' : 'Copy failed — copy the address bar URL.');
-    });
-  }
+  document.querySelectorAll<HTMLElement>('[data-lec-share]').forEach((root) => {
+    const comicId = root.dataset.comicId ?? '';
+    const url = root.dataset.shareUrl ?? window.location.href;
+    const shareTitle = root.dataset.shareTitle ?? document.title;
+    const shareText = root.dataset.shareText ?? shareTitle;
+    const imageUrl = root.dataset.imageUrl ?? '';
+    const status = root.querySelector<HTMLElement>('[data-lec-status]');
+    let statusTimer: number | undefined;
 
-  if (nativeButton && typeof navigator.share === 'function') {
-    nativeButton.classList.remove('hidden');
-    nativeButton.addEventListener('click', async () => {
-      try {
-        await navigator.share({
-          title: nativeButton.dataset.shareTitle,
-          text: nativeButton.dataset.shareText,
-          url: nativeButton.dataset.shareUrl ?? window.location.href,
-        });
-      } catch (error) {
-        if ((error as DOMException)?.name !== 'AbortError') {
-          announce('Share unavailable — use Copy permalink.');
+    const announce = (message: string) => {
+      if (!status) return;
+      status.textContent = message;
+      window.clearTimeout(statusTimer);
+      statusTimer = window.setTimeout(() => {
+        if (status) status.textContent = '';
+      }, 3600);
+    };
+
+    const moreMenus = [...root.querySelectorAll<HTMLDetailsElement>('.lec-share__more')];
+    moreMenus.forEach((details) => {
+      details.addEventListener('toggle', () => {
+        if (!details.open) return;
+        for (const other of moreMenus) {
+          if (other !== details) other.open = false;
+        }
+      });
+    });
+    document.addEventListener('click', (event) => {
+      for (const details of moreMenus) {
+        if (details.open && !details.contains(event.target as Node)) details.open = false;
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      for (const details of moreMenus) {
+        if (details.open) {
+          details.open = false;
+          details.querySelector('summary')?.focus();
         }
       }
     });
-  }
+
+    root.querySelectorAll<HTMLElement>('[data-lec-platform]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const platform = link.dataset.lecPlatform;
+        if (platform) trackComicEvent('share_platform', comicId, { platform });
+      });
+    });
+
+    const nativeButton = root.querySelector<HTMLButtonElement>('[data-lec-native]');
+    if (nativeButton && typeof navigator.share === 'function') {
+      nativeButton.hidden = false;
+      nativeButton.addEventListener('click', async () => {
+        trackComicEvent('share_native', comicId);
+        try {
+          await navigator.share({ title: shareTitle, text: shareText, url });
+        } catch (error) {
+          if ((error as DOMException)?.name !== 'AbortError') {
+            announce('Share unavailable — use Copy link.');
+          }
+        }
+      });
+    }
+
+    const copyButton = root.querySelector<HTMLButtonElement>('[data-lec-copy-link]');
+    copyButton?.addEventListener('click', async () => {
+      const ok = await copyText(url);
+      announce(ok ? 'Permalink copied' : 'Copy failed — copy the address bar URL.');
+      if (ok) trackComicEvent('share_copy', comicId);
+    });
+
+    const mastodonForm = root.querySelector<HTMLFormElement>('[data-lec-mastodon]');
+    const mastodonInput = mastodonForm?.querySelector<HTMLInputElement>('input[name="instance"]');
+    try {
+      mastodonInput?.addEventListener('focus', () => {
+        if (mastodonInput.value === 'mastodon.social') mastodonInput.select();
+      });
+      if (mastodonInput) {
+        const stored = localStorage.getItem('lec:mastodon-instance');
+        if (stored && normalizeInstance(stored)) mastodonInput.value = stored;
+        else if (!mastodonInput.value) mastodonInput.value = 'mastodon.social';
+      }
+    } catch {}
+
+    mastodonForm?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const instance = normalizeInstance(mastodonInput?.value ?? '');
+      if (!instance) {
+        announce('Enter a valid Mastodon instance, e.g. mastodon.social.');
+        mastodonInput?.focus();
+        return;
+      }
+      try {
+        localStorage.setItem('lec:mastodon-instance', instance);
+      } catch {}
+      const shareUrl = `https://${instance}/share?text=${encodeURIComponent(`${shareText} ${url}`)}`;
+      trackComicEvent('share_platform', comicId, { platform: 'mastodon', instance });
+      const opened = window.open(shareUrl, '_blank');
+      if (opened) opened.opener = null;
+      else window.location.assign(shareUrl);
+    });
+
+    root.querySelectorAll<HTMLElement>('[data-lec-download]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const format = link.dataset.lecDownload;
+        if (format) trackComicEvent('image_download', comicId, { format });
+      });
+    });
+
+    const copyImageButton = root.querySelector<HTMLButtonElement>('[data-lec-copy-image]');
+    if (copyImageButton && canCopyImage() && imageUrl) {
+      copyImageButton.hidden = false;
+      copyImageButton.addEventListener('click', async () => {
+        announce('Preparing image…');
+        try {
+          const blob = await imageUrlToBlob(imageUrl, 'image/png');
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          announce('Image copied to the clipboard');
+          trackComicEvent('image_copy', comicId);
+        } catch {
+          announce('Could not copy the image — download it instead.');
+        }
+      });
+    }
+
+    const shareImageButton = root.querySelector<HTMLButtonElement>('[data-lec-share-image]');
+    if (shareImageButton && canShareFiles() && imageUrl) {
+      shareImageButton.hidden = false;
+      shareImageButton.addEventListener('click', async () => {
+        announce('Preparing image…');
+        try {
+          const blob = await imageUrlToBlob(imageUrl, 'image/jpeg', 0.92);
+          const file = new File([blob], `the-vibe-summoner-${comicId}.jpg`, {
+            type: 'image/jpeg',
+          });
+          if (!navigator.canShare({ files: [file] })) throw new Error('File sharing unavailable.');
+          await navigator.share({ files: [file], title: shareTitle, text: shareText });
+          announce('Image shared');
+          trackComicEvent('image_share', comicId);
+        } catch (error) {
+          if ((error as DOMException)?.name !== 'AbortError') {
+            announce('Sharing images is unavailable here — download the image instead.');
+          }
+        }
+      });
+    }
+  });
 </script>

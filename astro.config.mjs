@@ -17,7 +17,9 @@ export default defineConfig({
     react(),
     sitemap({
       filter: (page) =>
-        !page.includes('/low-effort-comics/random/') && !page.includes('/low-effort-comics/og/'),
+        !page.includes('/low-effort-comics/random/') &&
+        !page.includes('/low-effort-comics/og/') &&
+        !page.includes('/low-effort-comics/share/'),
     }),
   ],
 });

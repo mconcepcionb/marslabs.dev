@@ -11,7 +11,6 @@ import {
   COMICS,
   comicDateAttr,
   comicImage,
-  comicMetaDescription,
   comicNumber,
   comicPath,
   formatComicDate,
@@ -20,6 +19,7 @@ import {
   getComicsNewest,
   randomComicPath,
 } from '../../lib/comics';
+import { detectComicPanels } from '../../lib/panels';
 
 const comics = await getComicsByReadingOrder();
 const newest = await getComicsNewest();
@@ -41,7 +41,11 @@ const selected = SELECTED_STRIP_IDS.map((id) => {
 
 const latestImage = comicImage(latest.id);
 const latestCanonical = absoluteUrl(comicPath(latest));
-const latestShareTitle = `${latest.data.title} — ${COMICS.series} ${comicNumber(latest)}`;
+const latestPanelLayout = await detectComicPanels(latest.id);
+const latestPanelCount =
+  latestPanelLayout.reliable && latestPanelLayout.panels.length >= 2
+    ? latestPanelLayout.panels.length
+    : 0;
 
 const title = `${COMICS.series} — ${COMICS.publisher}`;
 const description = `${COMICS.tagline} ${COMICS.premise}`;
@@ -172,9 +176,14 @@ const description = `${COMICS.tagline} ${COMICS.premise}`;
 
     <div class="lec-latest__share">
       <ShareControls
-        title={latestShareTitle}
-        text={comicMetaDescription(latest)}
+        comicId={latest.id}
+        title={latest.data.title}
+        order={latest.data.order}
         url={latestCanonical}
+        imageUrl={latestImage.src}
+        imageWidth={latestImage.width}
+        imageHeight={latestImage.height}
+        panelCount={latestPanelCount}
         label="Share the latest comic"
       />
     </div>

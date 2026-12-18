@@ -1,0 +1,170 @@
+---
+import { Image } from 'astro:assets';
+import { CHARACTER_WIDTHS, characterImage, getCharacters } from '../../lib/comics';
+import { buildSummonLinks, buildSummonPrompt } from '../../lib/share';
+
+interface Props {
+  comicId: string;
+  title: string;
+  order: number;
+  url: string;
+}
+
+const { comicId, title, order, url } = Astro.props;
+const prompt = buildSummonPrompt(title, url);
+const links = buildSummonLinks(prompt);
+
+const characters = await getCharacters();
+const klawdok = characters.find((character) => character.id === 'klawdok');
+const hyperion = characters.find((character) => character.id === 'hyperion-v');
+if (!klawdok || !hyperion) {
+  throw new Error('Summon an Explanation requires the Klawdok and Hyperion character entries.');
+}
+const klawdokImage = characterImage(klawdok.id);
+const hyperionImage = characterImage(hyperion.id);
+---
+
+<section
+  class="lec-summon"
+  aria-labelledby="summon-title"
+  data-lec-summon
+  data-comic-id={comicId}
+  data-summon-prompt={prompt}
+>
+  <div class="lec-summon__inner">
+    <div class="lec-summon__demons">
+      <figure class="lec-summon__demon lec-summon__demon--left">
+        <div class="lec-summon__portrait-frame">
+          <Image
+            src={klawdokImage}
+            alt={klawdok.data.alt}
+            format="webp"
+            widths={CHARACTER_WIDTHS}
+            sizes="(min-width: 900px) 210px, 72px"
+            class="lec-summon__portrait"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <figcaption class="lec-summon__caption">
+          <span class="lec-kicker">Ecclesia Anthropica</span>
+          <span class="lec-summon__name">{klawdok.data.name}</span>
+          <span class="lec-summon__role">Demon of Ecclesia Anthropica · representing Claude</span>
+        </figcaption>
+      </figure>
+
+      <figure class="lec-summon__demon lec-summon__demon--right">
+        <div class="lec-summon__portrait-frame">
+          <Image
+            src={hyperionImage}
+            alt={hyperion.data.alt}
+            format="webp"
+            widths={CHARACTER_WIDTHS}
+            sizes="(min-width: 900px) 210px, 72px"
+            class="lec-summon__portrait"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <figcaption class="lec-summon__caption">
+          <span class="lec-kicker">Aperta Daemonica</span>
+          <span class="lec-summon__name">{hyperion.data.name}</span>
+          <span class="lec-summon__role">Demon of Aperta Daemonica · representing ChatGPT</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="lec-summon__center">
+      <p class="lec-kicker">
+        A Low Effort Comics ritual <span class="lec-kicker__sep" aria-hidden="true">✦</span> No. {order}
+      </p>
+      <h2 id="summon-title" class="lec-summon__title">Summon an Explanation</h2>
+      <p class="lec-summon__subtitle">Let a demon explain the joke.</p>
+
+      <div class="lec-summon__actions">
+        <a
+          href={links.claude}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="lec-summon__btn lec-summon__btn--primary"
+          data-lec-summon-provider="claude"
+          aria-label="Ask Claude to explain this comic (opens Claude in a new tab)"
+          title="Ask Claude (opens in a new tab)"
+        >
+          Ask Claude <span aria-hidden="true">↗</span>
+        </a>
+        <a
+          href={links.chatgpt}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="lec-summon__btn lec-summon__btn--primary"
+          data-lec-summon-provider="chatgpt"
+          aria-label="Ask ChatGPT to explain this comic (opens ChatGPT in a new tab)"
+          title="Ask ChatGPT (opens in a new tab)"
+        >
+          Ask ChatGPT <span aria-hidden="true">↗</span>
+        </a>
+        <button
+          type="button"
+          class="lec-summon__btn lec-summon__btn--spell"
+          data-lec-copy-spell
+          aria-label="Copy the full summoning spell for this comic"
+          title="Copy summoning spell"
+        >
+          Copy summoning spell
+        </button>
+      </div>
+
+      <p class="lec-summon__warning">
+        Warning: demons may confidently explain jokes they haven't understood.
+      </p>
+      <p class="lec-summon__note">
+        Opens your own Claude or ChatGPT session in a new tab — no Mars Labs account, API key or
+        automatic model call is involved. If a provider stops accepting pre-filled links, copy the
+        summoning spell instead.
+      </p>
+
+      <details class="lec-summon__spell-details">
+        <summary>Read the summoning spell</summary>
+        <pre class="lec-summon__spell" tabindex="0">{prompt}</pre>
+      </details>
+
+      <p class="lec-summon__status" role="status" aria-live="polite" data-lec-summon-status></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { copyText, trackComicEvent } from '../../scripts/comics-client';
+
+  document.querySelectorAll<HTMLElement>('[data-lec-summon]').forEach((root) => {
+    const comicId = root.dataset.comicId ?? '';
+    const prompt = root.dataset.summonPrompt ?? '';
+    const status = root.querySelector<HTMLElement>('[data-lec-summon-status]');
+    let statusTimer: number | undefined;
+
+    const announce = (message: string) => {
+      if (!status) return;
+      status.textContent = message;
+      window.clearTimeout(statusTimer);
+      statusTimer = window.setTimeout(() => {
+        if (status) status.textContent = '';
+      }, 3600);
+    };
+
+    root.querySelectorAll<HTMLElement>('[data-lec-summon-provider]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const provider = link.dataset.lecSummonProvider;
+        if (provider === 'claude') trackComicEvent('summon_claude', comicId);
+        if (provider === 'chatgpt') trackComicEvent('summon_chatgpt', comicId);
+      });
+    });
+
+    const copyButton = root.querySelector<HTMLButtonElement>('[data-lec-copy-spell]');
+    copyButton?.addEventListener('click', async () => {
+      const ok = await copyText(prompt);
+      announce(ok ? 'Summoning spell copied' : 'Copy failed — select the spell text manually.');
+      if (ok) trackComicEvent('summon_copy', comicId);
+    });
+  });
+</script>

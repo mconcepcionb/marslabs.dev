@@ -29,6 +29,38 @@ ticket-011. The retired manual CSV exports are preserved at the end.
 - **Alerts**: folder `Homelab Alerts`, group `marslabs` — origin down, 5xx,
   tunnel down, cache ratio < 15 %/24 h.
 
+## Low Effort Comics interaction events
+
+Cloudflare Web Analytics has no custom-event API, so the comic share, download
+and Summon an Explanation controls emit a cookieless first-party beacon to
+`/low-effort-comics/_event?event=<event>&comic=<slug>&...`. nginx answers `204`
+with `Cache-Control: no-store` (configured in `nginx.conf`), so the request has
+no body and stores nothing in the browser; it appears in the existing Traefik
+access logs / Loki pipeline. Do not add cookies, referrers or user identifiers
+to this URL — only the comic slug and the action metadata below.
+
+| Event | Extra query fields | Trigger |
+| ----- | ------------------ | ------- |
+| `share_platform` | `platform` (`linkedin`, `x`, `bluesky`, `reddit`, `whatsapp`, `telegram`, `facebook`, `mastodon`), `instance` for Mastodon | Social share link chosen |
+| `share_copy` | — | Permalink copied |
+| `share_native` | — | Web Share API invoked |
+| `image_download` | `format` (`original`, `horizontal`, `portrait`, `story`, `panel-N`) | Image download chosen |
+| `image_copy` | — | Image copied to clipboard |
+| `image_share` | — | Web Share API with image files invoked |
+| `summon_claude` | — | “Ask Claude” opened |
+| `summon_chatgpt` | — | “Ask ChatGPT” opened |
+| `summon_copy` | — | “Copy summoning spell” copied |
+
+Example Loki query for the most-shared strips:
+
+```logql
+{container="server-traefik-1"} |= "/low-effort-comics/_event" |= "event=share_platform"
+```
+
+The client also dispatches a `lec:track` `CustomEvent` and calls
+`window.zaraz.track()` if Zaraz is ever enabled, so another analytics adapter
+can subscribe without changing the components.
+
 ## Cloudflare Web Analytics (audience and field Core Web Vitals)
 
 - **Source**: Cloudflare Web Analytics, **automatic setup** for `marslabs.dev`.
