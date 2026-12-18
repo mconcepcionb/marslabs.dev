@@ -38,8 +38,12 @@ export const GET: APIRoute = async ({ props }) => {
     order: comic.data.order,
     variant,
   });
+  const body = new Uint8Array(image);
+  // Static builds render hundreds of sharp pipelines sequentially; release the
+  // native buffers between routes when the build runs with --expose-gc.
+  (globalThis as { gc?: () => void }).gc?.();
 
-  return new Response(new Uint8Array(image), {
+  return new Response(body, {
     headers: {
       'Content-Type': 'image/jpeg',
       'Cache-Control': 'public, max-age=3600, s-maxage=86400',

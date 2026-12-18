@@ -142,7 +142,17 @@ function updateProjectBody({ pages, buildTime, meanKB, cls }) {
 
 async function main() {
   log('construyendo…');
-  const build = spawnSync(process.execPath, [astroCli, 'build'], { cwd: root, encoding: 'utf8' });
+  // El build genera ~330 imágenes sociales y Astro registra cada ruta; el
+  // buffer por defecto de spawnSync (1 MiB) mata el proceso con ENOBUFS.
+  const build = spawnSync(process.execPath, [astroCli, 'build'], {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+    env: {
+      ...process.env,
+      NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --expose-gc`.trim(),
+    },
+  });
   const output = `${build.stdout ?? ''}\n${build.stderr ?? ''}`;
   if (build.status !== 0) {
     console.error(output);

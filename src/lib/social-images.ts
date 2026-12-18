@@ -3,6 +3,10 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { detectComicPanels, type PanelRect } from './panels';
 
+// Build generates hundreds of images in one process; do not retain decoded
+// operation caches between strips.
+sharp.cache(false);
+
 export type SocialImageVariant = 'horizontal' | 'portrait' | 'story' | `panel-${number}`;
 
 export interface SocialImageInput {
@@ -128,7 +132,7 @@ const compose = async (
       })),
       { input: Buffer.from(overlay), left: 0, top: 0 },
     ])
-    .jpeg({ quality: 84, mozjpeg: true })
+    .jpeg({ quality: 84 })
     .toBuffer();
 };
 
