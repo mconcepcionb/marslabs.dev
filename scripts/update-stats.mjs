@@ -160,15 +160,21 @@ async function main() {
   }
 
   const clean = output.replace(/\u001b\[[0-9;]*m/g, '');
-  // Astro imprime segundos cuando el build tarda >= 1 s y milisegundos cuando
-  // baja de ahí ("29 page(s) built in 949ms"); ambos deben normalizarse a s.
-  const parsed = clean.match(/(\d+) page\(s\) built in ([\d.]+)(ms|s)/);
+  // Astro imprime "949ms", "57.15s" o "1m 9s" según la duración; se normaliza
+  // todo a segundos.
+  const parsed = clean.match(/(\d+) page\(s\) built in ([^\r\n]+)/);
   if (!parsed) {
     console.error('[stats] no se pudo parsear el resultado del build:\n' + clean);
     process.exit(1);
   }
   const pages = Number(parsed[1]);
-  const seconds = parsed[3] === 'ms' ? Number(parsed[2]) / 1000 : Number(parsed[2]);
+  let seconds = 0;
+  for (const unit of parsed[2].matchAll(/(\d+(?:\.\d+)?)\s*(ms|s|m)/g)) {
+    const value = Number(unit[1]);
+    if (unit[2] === 'm') seconds += value * 60;
+    else if (unit[2] === 's') seconds += value;
+    else seconds += value / 1000;
+  }
   const buildTime = Number(seconds.toFixed(2));
 
   const htmls = walkHtml(dist);
